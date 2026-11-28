@@ -86,13 +86,18 @@ soundprint/
 ├── server/
 │   ├── api/
 │   │   └── top.get.ts          # GET /api/top: top artistas e músicas
-│   └── routes/
-│       └── auth/
-│           └── spotify.get.ts  # GET /auth/spotify: fluxo OAuth do Spotify
+│   ├── routes/
+│   │   └── auth/
+│   │       └── spotify.get.ts  # GET /auth/spotify: fluxo OAuth do Spotify
+│   └── utils/
+│       └── spotify.ts          # getSpotifyToken: token válido, renovado se expirado
 ├── shared/
 │   └── types/
 │       └── auth.d.ts           # Tipos da sessão (User e SecureSessionData)
 ├── public/                     # Arquivos estáticos (favicon, robots.txt)
+├── .claude/
+│   └── commands/
+│       └── commit.md           # Comando /commit do Claude Code
 ├── nuxt.config.ts              # Módulos e configuração do servidor de dev
 └── .env.example                # Variáveis de ambiente necessárias
 ```
@@ -100,6 +105,8 @@ soundprint/
 - **`app/`**: código do frontend Vue (o diretório `srcDir` padrão do Nuxt 4). Usa o composable `useUserSession()` do nuxt-auth-utils para ler a sessão.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
+- **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado.
+- **`.claude/commands/`**: comandos personalizados do Claude Code. O `/commit` atualiza a documentação e faz o commit das mudanças.
 - **`shared/types/`**: tipos compartilhados entre app e servidor. O `auth.d.ts` estende o módulo `#auth-utils` para tipar `user` (dados públicos, visíveis no cliente) e `secure` (tokens, disponíveis só no servidor).
 
 ## Rotas
