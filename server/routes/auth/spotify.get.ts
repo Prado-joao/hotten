@@ -12,6 +12,7 @@ export default defineOAuthSpotifyEventHandler({
       secure: {
         accessToken: tokens.access_token,
         refreshToken: tokens.refresh_token,
+        expiresAt: Date.now() + tokens.expires_in * 1000,
       },
     });
     return new Response(null, { status: 302, headers: { Location: "/" } });
