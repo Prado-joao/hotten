@@ -1,7 +1,6 @@
 <script setup lang="ts">
-/** Escala da prévia do card (quadrado de 1080 px) no destaque da página. */
-const PREVIEW_SCALE = 0.28;
-const previewSize = `${1080 * PREVIEW_SCALE}px`;
+/** Tamanho máximo da prévia do card (quadrado) no destaque da página. */
+const PREVIEW_MAX_SIZE = 302;
 
 const steps = [
   {
@@ -39,10 +38,12 @@ const features = [
 </script>
 
 <template>
+  <GlowingWordmark />
+
   <div class="mx-auto max-w-6xl px-4">
     <!-- Destaque -->
     <section
-      class="flex flex-col items-center gap-12 py-16 md:flex-row md:justify-between md:py-24"
+      class="flex flex-col items-center gap-12 pb-16 pt-4 md:flex-row md:justify-between md:pb-24 md:pt-8"
     >
       <div class="max-w-xl text-center md:text-left">
         <p
@@ -83,29 +84,23 @@ const features = [
         </p>
       </div>
 
-      <!-- Prévia do card com os dados do demo -->
-      <div
-        class="shrink-0 rotate-2 overflow-hidden rounded-2xl shadow-2xl shadow-green-500/10 ring-1 ring-zinc-800"
-        :style="{ width: previewSize, height: previewSize }"
+      <!-- Prévia do card com os dados do demo; encolhe em telas estreitas -->
+      <CardPreview
+        :width="1080"
+        :height="1080"
+        :max-width="PREVIEW_MAX_SIZE"
+        :max-height="PREVIEW_MAX_SIZE"
+        class="rotate-2"
         aria-hidden="true"
       >
-        <div
-          :style="{
-            width: '1080px',
-            height: '1080px',
-            transform: `scale(${PREVIEW_SCALE})`,
-            transformOrigin: 'top left',
-          }"
-        >
-          <ShareCard
-            :user-name="DEMO_USER.name"
-            :user-avatar="DEMO_USER.avatar"
-            :top="DEMO_TOP.short_term"
-            period-title="Últimas 4 semanas"
-            format="square"
-          />
-        </div>
-      </div>
+        <ShareCard
+          :user-name="DEMO_USER.name"
+          :user-avatar="DEMO_USER.avatar"
+          :top="DEMO_TOP.short_term"
+          period-title="Últimas 4 semanas"
+          format="square"
+        />
+      </CardPreview>
     </section>
 
     <!-- Como funciona -->

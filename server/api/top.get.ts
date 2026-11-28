@@ -64,9 +64,7 @@ const getTopForUser = defineCachedFunction(
     // Sem stale-while-revalidate: depois de 6 horas, busca dados novos antes de responder.
     swr: false,
     // A chave é o ID do usuário, então o cache nunca é compartilhado entre contas.
-    // Caracteres fora de [A-Za-z0-9-] viram _hex_ para a chave ser segura e única.
-    getKey: (_event, userId) =>
-      userId.replace(/[^A-Za-z0-9-]/g, (c) => `_${c.charCodeAt(0).toString(16)}_`),
+    getKey: (_event, userId) => cacheKeyPart(userId),
     // refresh=true descarta a entrada atual e grava o resultado novo no cache.
     shouldInvalidateCache: (_event, _userId, refresh) => refresh,
   },
