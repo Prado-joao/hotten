@@ -1,14 +1,46 @@
 <script setup lang="ts">
 type Item = { name: string; image?: string; url?: string; artists?: string };
 
+type Range = "short_term" | "medium_term" | "long_term";
+
+const periods: { value: Range; label: string }[] = [
+  { value: "short_term", label: "4 semanas" },
+  { value: "medium_term", label: "6 meses" },
+  { value: "long_term", label: "1 ano" },
+];
+
+const range = ref<Range>("short_term");
+
 const { data, status, error } = await useFetch<{
   artists: Item[];
   tracks: Item[];
-}>("/api/top");
+}>("/api/top", { query: { range } });
 </script>
 
 <template>
   <section class="w-full max-w-5xl px-4">
+    <div
+      role="tablist"
+      class="mx-auto mb-8 flex w-fit gap-1 rounded-full bg-zinc-900 p-1"
+    >
+      <button
+        v-for="period in periods"
+        :key="period.value"
+        type="button"
+        role="tab"
+        :aria-selected="range === period.value"
+        class="rounded-full px-4 py-2 text-sm font-semibold transition-colors"
+        :class="
+          range === period.value
+            ? 'bg-green-500 text-black'
+            : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
+        "
+        @click="range = period.value"
+      >
+        {{ period.label }}
+      </button>
+    </div>
+
     <p v-if="status === 'pending'" class="text-center text-zinc-400">
       Carregando sua retrospectiva...
     </p>

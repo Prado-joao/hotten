@@ -1,8 +1,19 @@
+const RANGES = ["short_term", "medium_term", "long_term"] as const;
+type Range = (typeof RANGES)[number];
+
 export default defineEventHandler(async (event) => {
+  const { range = "short_term" } = getQuery(event);
+  if (typeof range !== "string" || !RANGES.includes(range as Range)) {
+    throw createError({
+      statusCode: 400,
+      message: `range inválido. Use: ${RANGES.join(", ")}`,
+    });
+  }
+
   const token = await getSpotifyToken(event);
   const headers = { Authorization: `Bearer ${token}` };
   const base = "https://api.spotify.com/v1/me/top";
-  const query = { time_range: "short_term", limit: 10 };
+  const query = { time_range: range, limit: 10 };
 
   const [artists, tracks] = await Promise.all([
     $fetch<any>(`${base}/artists`, { headers, query }),

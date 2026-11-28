@@ -16,8 +16,9 @@ Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soun
 
 - Login com Spotify (OAuth) com os escopos `user-read-email` e `user-top-read`
 - Sessão do usuário com nome e foto de perfil, e botão de logout
-- Endpoint que retorna os 10 artistas e as 10 músicas mais ouvidas no último mês, aproximadamente (`time_range=short_term` do Spotify)
+- Endpoint que retorna os 10 artistas e as 10 músicas mais ouvidas em um período: últimas 4 semanas, 6 meses ou 1 ano (`time_range` do Spotify)
 - Tela da retrospectiva com as listas numeradas de top artistas e top músicas, com capa/foto e link para o Spotify
+- Seletor de período em abas ("4 semanas", "6 meses" e "1 ano") que recarrega as listas automaticamente
 
 ### Planejadas
 
@@ -85,7 +86,7 @@ soundprint/
 ├── app/
 │   ├── app.vue                 # Página principal: login, saudação e logout
 │   └── components/
-│       └── Retrospectiva.vue   # Listas de top artistas e top músicas
+│       └── Retrospectiva.vue   # Abas de período e listas de top artistas e músicas
 ├── server/
 │   ├── api/
 │   │   └── top.get.ts          # GET /api/top: top artistas e músicas
@@ -106,7 +107,7 @@ soundprint/
 ```
 
 - **`app/`**: código do frontend Vue (o diretório `srcDir` padrão do Nuxt 4). Usa o composable `useUserSession()` do nuxt-auth-utils para ler a sessão.
-- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Retrospectiva.vue` busca `/api/top` e exibe os rankings, com estados de carregamento e erro.
+- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Retrospectiva.vue` tem as abas de período, busca `/api/top?range=...` (recarregando ao trocar de aba) e exibe os rankings, com estados de carregamento e erro.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
 - **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado.
@@ -128,7 +129,17 @@ Em caso de erro, o erro é registrado no console do servidor e o usuário é red
 
 ### `GET /api/top`
 
-Retorna os 10 artistas e as 10 músicas mais ouvidas do usuário logado (`time_range=short_term`, cerca das últimas 4 semanas). Exige sessão e responde `401` sem login.
+Retorna os 10 artistas e as 10 músicas mais ouvidas do usuário logado. Exige sessão e responde `401` sem login.
+
+Query params:
+
+| Parâmetro | Valores | Padrão | Descrição |
+| --- | --- | --- | --- |
+| `range` | `short_term`, `medium_term`, `long_term` | `short_term` | Período, repassado como `time_range` ao Spotify: cerca de 4 semanas, 6 meses ou 1 ano |
+
+Um valor inválido em `range` responde `400`.
+
+Exemplo: `GET /api/top?range=medium_term`
 
 ```json
 {
