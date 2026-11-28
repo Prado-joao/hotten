@@ -19,7 +19,7 @@ Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soun
 - Sessão do usuário com nome e foto de perfil
 - Navbar fixa em todas as páginas: marca à esquerda e, à direita, "Entrar com Spotify" ou a foto do usuário com menu (nome, "Compartilhar card" e "Sair")
 - Página de apresentação para quem não está logado: destaque com prévia do card, "Como funciona" em 3 passos, funcionalidades, botões "Entrar com Spotify" e "Ver demonstração" e aviso de que o login está limitado a usuários de teste
-- **Modo demonstração** (`/demo` e `/demo/compartilhar`): a retrospectiva e o card com dados fictícios fixos e imagens geradas, sem login e sem chamar o Spotify
+- **Modo demonstração** (`/demo` e `/demo/compartilhar`): a retrospectiva e o card com dados fictícios fixos e imagens geradas, sem login e sem chamar o Spotify. Nessas rotas a navbar ignora a sessão real e mostra o avatar genérico do "Visitante" com o botão "Entrar com Spotify"
 - Endpoint que retorna, numa única requisição, os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos nos três períodos: últimas 4 semanas, 6 meses e 1 ano (`time_range` do Spotify)
 - Cache no servidor por usuário, válido por 6 horas
 - Tela da retrospectiva com as listas numeradas de top artistas, top músicas e top álbuns (três colunas no desktop, empilhadas no celular), com capa/foto e link para o Spotify

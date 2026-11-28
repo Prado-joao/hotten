@@ -46,7 +46,8 @@ async function logout() {
         Soundprint
       </NuxtLink>
 
-      <div v-if="loggedIn && user" ref="menuRoot" class="relative">
+      <!-- Nas rotas de demo a sessão real nunca aparece: só o "Visitante" -->
+      <div v-if="!demo && loggedIn && user" ref="menuRoot" class="relative">
         <button
           type="button"
           class="flex items-center gap-2 rounded-full p-1 hover:bg-zinc-800"
@@ -59,11 +60,13 @@ async function logout() {
             v-if="user.avatar"
             :src="user.avatar"
             alt=""
-            class="h-9 w-9 rounded-full object-cover"
+            width="36"
+            height="36"
+            class="h-9 w-9 shrink-0 rounded-full object-cover"
           />
           <span
             v-else
-            class="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-800 font-bold text-green-400"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-800 font-bold text-green-400"
           >
             {{ user.name.charAt(0).toUpperCase() }}
           </span>
@@ -109,13 +112,23 @@ async function logout() {
         </div>
       </div>
 
-      <a
-        v-else
-        href="/auth/spotify"
-        class="rounded-full bg-green-500 px-4 py-2 text-sm font-semibold text-black hover:bg-green-400"
-      >
-        Entrar<span class="hidden sm:inline"> com Spotify</span>
-      </a>
+      <div v-else class="flex items-center gap-3">
+        <img
+          v-if="demo && DEMO_USER.avatar"
+          :src="DEMO_USER.avatar"
+          :alt="DEMO_USER.name"
+          :title="DEMO_USER.name"
+          width="36"
+          height="36"
+          class="h-9 w-9 shrink-0 rounded-full object-cover"
+        />
+        <a
+          href="/auth/spotify"
+          class="rounded-full bg-green-500 px-4 py-2 text-sm font-semibold text-black hover:bg-green-400"
+        >
+          Entrar<span class="hidden sm:inline"> com Spotify</span>
+        </a>
+      </div>
     </nav>
 
     <!-- Faixa do modo demonstração -->
@@ -126,7 +139,6 @@ async function logout() {
       <span class="font-semibold">Modo demonstração</span>
       <span class="text-green-300/80"> · dados de exemplo, fictícios.</span>
       <NuxtLink
-        v-if="!loggedIn"
         to="/"
         class="ml-1 underline underline-offset-2 hover:text-white"
       >
