@@ -81,6 +81,7 @@ Acesse **http://127.0.0.1:3004** (use `127.0.0.1`, e não `localhost`, para que 
 | `pnpm build` | Build de produção |
 | `pnpm preview` | Roda o build de produção localmente |
 | `pnpm generate` | Gera a versão estática |
+| `pnpm typecheck` | Verifica os tipos do projeto com `vue-tsc` (`nuxt typecheck`) |
 
 ## Estrutura de pastas
 
@@ -90,7 +91,7 @@ soundprint/
 │   ├── app.vue                 # Página principal: login, saudação e logout
 │   └── components/
 │       ├── RankCard.vue        # Card de um item do ranking (altura fixa)
-│       └── Retrospectiva.vue   # Abas de período e listas de artistas, músicas e álbuns
+│       └── Recap.vue           # Retrospectiva: abas de período e listas de artistas, músicas e álbuns
 ├── server/
 │   ├── api/
 │   │   └── top.get.ts          # GET /api/top: top artistas, músicas e álbuns
@@ -99,7 +100,7 @@ soundprint/
 │   │       └── spotify.get.ts  # GET /auth/spotify: fluxo OAuth do Spotify
 │   └── utils/
 │       ├── albums.ts           # rankAlbums: top de álbuns a partir das músicas
-│       └── spotify.ts          # getSpotifyToken: token válido, renovado se expirado
+│       └── spotify-token.ts    # getSpotifyToken: token válido, renovado se expirado
 ├── shared/
 │   └── types/
 │       ├── auth.d.ts           # Tipos da sessão (User e SecureSessionData)
@@ -113,7 +114,7 @@ soundprint/
 ```
 
 - **`app/`**: código do frontend Vue (o diretório `srcDir` padrão do Nuxt 4). Usa o composable `useUserSession()` do nuxt-auth-utils para ler a sessão.
-- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Retrospectiva.vue` busca `/api/top` uma vez, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho.
+- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Recap.vue` (a tela da retrospectiva) busca `/api/top` uma vez, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
 - **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado. O `rankAlbums(tracks, options)` é uma função pura que calcula o top de álbuns (veja [Como o top de álbuns é calculado](#como-o-top-de-álbuns-é-calculado)).

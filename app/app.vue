@@ -21,7 +21,7 @@ const { loggedIn, user, clear } = useUserSession();
       >
         Sair
       </button>
-      <Retrospectiva />
+      <Recap />
     </div>
 
     <a
