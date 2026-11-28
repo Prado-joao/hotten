@@ -16,10 +16,12 @@ Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soun
 
 - Login com Spotify (OAuth) com os escopos `user-read-email` e `user-top-read`
 - Sessão do usuário com nome e foto de perfil, e botão de logout
-- Endpoint que retorna os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos em um período: últimas 4 semanas, 6 meses ou 1 ano (`time_range` do Spotify)
+- Endpoint que retorna, numa única requisição, os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos nos três períodos: últimas 4 semanas, 6 meses e 1 ano (`time_range` do Spotify)
+- Cache no servidor por usuário, válido por 6 horas
 - Tela da retrospectiva com as listas numeradas de top artistas, top músicas e top álbuns (três colunas no desktop, empilhadas no celular), com capa/foto e link para o Spotify
 - Top 10 álbuns, calculado a partir das 50 músicas mais ouvidas do período, com pontuação ponderada pela posição de cada música
-- Seletor de período em abas ("4 semanas", "6 meses" e "1 ano") que recarrega as listas automaticamente
+- Seletor de período em abas ("4 semanas", "6 meses" e "1 ano"): a troca é instantânea, sem nova requisição
+- Indicação de quando os dados foram buscados ("Atualizado há X minutos") e botão "Atualizar", que busca dados novos ignorando o cache sem apagar a tela
 
 ### Planejadas
 
@@ -111,7 +113,7 @@ soundprint/
 ```
 
 - **`app/`**: código do frontend Vue (o diretório `srcDir` padrão do Nuxt 4). Usa o composable `useUserSession()` do nuxt-auth-utils para ler a sessão.
-- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Retrospectiva.vue` tem as abas de período, busca `/api/top?range=...` (recarregando ao trocar de aba) e exibe os rankings, com estados de carregamento e erro. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho.
+- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Retrospectiva.vue` busca `/api/top` uma vez, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
 - **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado. O `rankAlbums(tracks, options)` é uma função pura que calcula o top de álbuns (veja [Como o top de álbuns é calculado](#como-o-top-de-álbuns-é-calculado)).
@@ -133,46 +135,60 @@ Em caso de erro, o erro é registrado no console do servidor e o usuário é red
 
 ### `GET /api/top`
 
-Retorna os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos do usuário logado. Exige sessão e responde `401` sem login.
+Retorna os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos do usuário logado nos três períodos de uma vez. Exige sessão e responde `401` sem login.
 
 Query params:
 
 | Parâmetro | Valores | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `range` | `short_term`, `medium_term`, `long_term` | `short_term` | Período, repassado como `time_range` ao Spotify: cerca de 4 semanas, 6 meses ou 1 ano |
+| `refresh` | `true` | — | Ignora o cache, busca dados novos no Spotify e grava o resultado no cache |
 
-Um valor inválido em `range` responde `400`.
-
-Exemplo: `GET /api/top?range=medium_term`
+Os três períodos são buscados em paralelo e cada um vira uma chave da resposta: `short_term` (cerca de 4 semanas), `medium_term` (6 meses) e `long_term` (1 ano). `fetchedAt` é o horário em que os dados foram buscados no Spotify (ISO 8601).
 
 ```json
 {
-  "artists": [
-    {
-      "name": "Nome do artista",
-      "image": "https://i.scdn.co/image/...",
-      "url": "https://open.spotify.com/artist/..."
-    }
-  ],
-  "tracks": [
-    {
-      "name": "Nome da música",
-      "artists": "Artista 1, Artista 2",
-      "image": "https://i.scdn.co/image/...",
-      "url": "https://open.spotify.com/track/..."
-    }
-  ],
-  "albums": [
-    {
-      "name": "Nome do álbum",
-      "artists": "Artista 1, Artista 2",
-      "image": "https://i.scdn.co/image/...",
-      "url": "https://open.spotify.com/album/...",
-      "trackCount": 3
-    }
-  ]
+  "short_term": {
+    "artists": [
+      {
+        "name": "Nome do artista",
+        "image": "https://i.scdn.co/image/...",
+        "url": "https://open.spotify.com/artist/..."
+      }
+    ],
+    "tracks": [
+      {
+        "name": "Nome da música",
+        "artists": "Artista 1, Artista 2",
+        "image": "https://i.scdn.co/image/...",
+        "url": "https://open.spotify.com/track/..."
+      }
+    ],
+    "albums": [
+      {
+        "name": "Nome do álbum",
+        "artists": "Artista 1, Artista 2",
+        "image": "https://i.scdn.co/image/...",
+        "url": "https://open.spotify.com/album/...",
+        "trackCount": 3,
+        "bestPosition": 2
+      }
+    ]
+  },
+  "medium_term": { "artists": [], "tracks": [], "albums": [] },
+  "long_term": { "artists": [], "tracks": [], "albums": [] },
+  "fetchedAt": "2026-11-27T22:40:00.000Z"
 }
 ```
+
+#### Cache
+
+A resposta fica em cache no servidor por **6 horas**, com `defineCachedFunction` do Nitro:
+
+- A chave é o ID do usuário no Spotify, então o cache nunca é compartilhado entre contas.
+- Enquanto o cache vale, a rota não chama o Spotify nem renova o token.
+- Depois de 6 horas, a próxima requisição busca dados novos antes de responder (sem stale-while-revalidate).
+- `?refresh=true` descarta a entrada do usuário e grava o resultado novo.
+- O cache usa o storage `cache` do Nitro: em dev fica em disco, dentro de `.nuxt/`; em produção, por padrão, fica em memória e se perde quando o servidor reinicia.
 
 #### Como o top de álbuns é calculado
 
@@ -181,9 +197,9 @@ O Spotify não tem um endpoint de top álbuns, então a rota busca as 50 música
 - Cada música vale pontos pela posição: com 50 músicas, a 1ª vale 50, a 2ª vale 49 e assim por diante. A pontuação do álbum é a soma das suas músicas.
 - Empates são decididos pelo número de músicas do álbum e, depois, pela melhor posição.
 - Álbuns com menos de `MIN_TRACKS_PER_ALBUM` músicas (padrão `2`, em [server/utils/albums.ts](server/utils/albums.ts)) só entram para completar a lista quando não há álbuns suficientes. Isso evita que singles dominem o ranking. Use `1` para não filtrar.
-- `trackCount` é quantas músicas do álbum estão entre as 50 mais ouvidas.
+- `trackCount` é quantas músicas do álbum estão entre as 50 mais ouvidas, e `bestPosition` é a melhor posição (de 1 a 50) de uma delas. Na tela, isso aparece como "3 músicas no top 50 · melhor #2".
 
-As 10 primeiras dessas 50 músicas formam a lista `tracks`, então a rota faz só duas chamadas ao Spotify.
+As 10 primeiras dessas 50 músicas formam a lista `tracks`, então cada período usa só duas chamadas ao Spotify (seis no total, em paralelo).
 
 ### Rotas do nuxt-auth-utils
 
