@@ -17,6 +17,7 @@ Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soun
 - Login com Spotify (OAuth) com os escopos `user-read-email` e `user-top-read`
 - Sessão do usuário com nome e foto de perfil, e botão de logout
 - Endpoint que retorna os 10 artistas e as 10 músicas mais ouvidas no último mês, aproximadamente (`time_range=short_term` do Spotify)
+- Tela da retrospectiva com as listas numeradas de top artistas e top músicas, com capa/foto e link para o Spotify
 
 ### Planejadas
 
@@ -82,7 +83,9 @@ Acesse **http://127.0.0.1:3004** (use `127.0.0.1`, e não `localhost`, para que 
 ```
 soundprint/
 ├── app/
-│   └── app.vue                 # Página principal: login, saudação e logout
+│   ├── app.vue                 # Página principal: login, saudação e logout
+│   └── components/
+│       └── Retrospectiva.vue   # Listas de top artistas e top músicas
 ├── server/
 │   ├── api/
 │   │   └── top.get.ts          # GET /api/top: top artistas e músicas
@@ -103,6 +106,7 @@ soundprint/
 ```
 
 - **`app/`**: código do frontend Vue (o diretório `srcDir` padrão do Nuxt 4). Usa o composable `useUserSession()` do nuxt-auth-utils para ler a sessão.
+- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Retrospectiva.vue` busca `/api/top` e exibe os rankings, com estados de carregamento e erro.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
 - **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado.
@@ -156,4 +160,4 @@ O módulo registra automaticamente:
 ## Limitações do Spotify
 
 - **Modo de desenvolvimento**: apps novos no Spotify ficam em *Development mode*. Nesse modo, o dono do app precisa ter conta **Premium**, e apenas **até 5 usuários** cadastrados manualmente em **User Management** no dashboard conseguem fazer login. Outros usuários recebem erro. Para liberar o acesso público é preciso solicitar a extensão de cota ao Spotify.
-- **Expiração do token**: o access token do Spotify expira em 1 hora. A renovação via `refreshToken` ainda não foi implementada, então depois desse prazo é preciso sair e entrar de novo.
+- **Expiração do token**: o access token do Spotify expira em 1 hora. O `getSpotifyToken` renova o token automaticamente com o `refreshToken` quando ele expira.
