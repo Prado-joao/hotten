@@ -61,11 +61,12 @@ export function rankAlbums(
   const main = ranked.filter((g) => g.count >= minTracks);
   const fill = ranked.filter((g) => g.count < minTracks);
 
-  return [...main, ...fill].slice(0, limit).map(({ album, count }) => ({
+  return [...main, ...fill].slice(0, limit).map(({ album, count, best }) => ({
     name: album.name,
     artists: album.artists.map((a) => a.name).join(", "),
     image: album.images?.[0]?.url,
     url: album.external_urls?.spotify,
     trackCount: count,
+    bestPosition: best + 1,
   }));
 }

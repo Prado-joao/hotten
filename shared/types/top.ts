@@ -20,10 +20,19 @@ export interface TopAlbum {
   url?: string;
   /** Quantas músicas do álbum aparecem entre as mais ouvidas */
   trackCount: number;
+  /** Melhor posição (1 a 50) de uma música do álbum entre as mais ouvidas */
+  bestPosition: number;
 }
 
-export interface TopResponse {
+/** Rankings de um período */
+export interface TopPeriod {
   artists: TopArtist[];
   tracks: TopTrack[];
   albums: TopAlbum[];
 }
+
+/** Resposta de GET /api/top: os três períodos de uma vez */
+export type TopResponse = Record<TopRange, TopPeriod> & {
+  /** Quando os dados foram buscados no Spotify (ISO 8601) */
+  fetchedAt: string;
+};
