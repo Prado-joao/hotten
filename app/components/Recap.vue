@@ -1,10 +1,4 @@
 <script setup lang="ts">
-const periods: { value: TopRange; label: string }[] = [
-  { value: "short_term", label: "4 semanas" },
-  { value: "medium_term", label: "6 meses" },
-  { value: "long_term", label: "1 ano" },
-];
-
 const range = ref<TopRange>("short_term");
 
 // Os três períodos chegam numa única requisição; trocar de aba não busca nada.
@@ -60,27 +54,12 @@ const updatedLabel = computed(() => {
 
 <template>
   <section class="w-full max-w-6xl px-4">
-    <div
-      role="tablist"
-      class="mx-auto flex w-fit gap-1 rounded-full bg-zinc-900 p-1"
-    >
-      <button
-        v-for="period in periods"
-        :key="period.value"
-        type="button"
-        role="tab"
-        :aria-selected="range === period.value"
-        class="rounded-full px-4 py-2 text-sm font-semibold transition-colors"
-        :class="
-          range === period.value
-            ? 'bg-green-500 text-black'
-            : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
-        "
-        @click="range = period.value"
-      >
-        {{ period.label }}
-      </button>
-    </div>
+    <OptionTabs
+      v-model="range"
+      :options="PERIODS"
+      label="Período"
+      class="mx-auto"
+    />
 
     <div
       class="mb-8 mt-3 flex min-h-5 items-center justify-center gap-2 text-xs text-zinc-500"
