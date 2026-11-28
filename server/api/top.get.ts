@@ -1,6 +1,6 @@
 export default defineEventHandler(async (event) => {
-  const { secure } = await requireUserSession(event);
-  const headers = { Authorization: `Bearer ${secure!.accessToken}` };
+  const token = await getSpotifyToken(event);
+  const headers = { Authorization: `Bearer ${token}` };
   const base = "https://api.spotify.com/v1/me/top";
   const query = { time_range: "short_term", limit: 10 };
 
