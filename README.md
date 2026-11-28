@@ -10,6 +10,7 @@ Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soun
 - [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils): login OAuth com Spotify e sessão em cookie criptografado
 - [html-to-image](https://github.com/bubkoo/html-to-image): gera o PNG do card de compartilhamento no navegador
 - [@nuxt/fonts](https://fonts.nuxt.com): baixa e serve localmente a fonte Space Grotesk (Bold), usada no wordmark animado
+- [API do Deezer](https://developers.deezer.com/api): busca de artistas, músicas e álbuns no "Monte seu card" (API pública, sem chave)
 - [pnpm](https://pnpm.io): gerenciador de pacotes
 
 ## Funcionalidades
@@ -18,8 +19,9 @@ Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soun
 
 - Login com Spotify (OAuth) com os escopos `user-read-email` e `user-top-read`
 - Sessão do usuário com nome e foto de perfil
-- Navbar fixa em todas as páginas: marca à esquerda e, à direita, "Entrar com Spotify" ou a foto do usuário com menu (nome, "Compartilhar card" e "Sair")
+- Navbar fixa em todas as páginas: marca à esquerda e, à direita, o link "Monte seu card" e "Entrar com Spotify" ou a foto do usuário com menu (nome, "Compartilhar card" e "Sair")
 - Página de apresentação para quem não está logado: wordmark animado "SoundPrint" no topo (veja [Wordmark animado](#wordmark-animado)), destaque com prévia do card, "Como funciona" em 3 passos, funcionalidades, botões "Entrar com Spotify" e "Ver demonstração" e aviso de que o login está limitado a usuários de teste
+- **Monte seu card** (`/montar`, sem login): escolha um tipo (álbuns, músicas ou artistas), busque no Deezer, monte uma lista de até 10 itens sem repetição, reordene (o 1º é o favorito), edite o título e baixe ou compartilhe o card. A lista fica salva no navegador (localStorage). Busca por [Deezer](https://www.deezer.com)
 - **Modo demonstração** (`/demo` e `/demo/compartilhar`): a retrospectiva e o card com dados fictícios fixos e imagens geradas, sem login e sem chamar o Spotify. Nessas rotas a navbar ignora a sessão real e mostra o avatar genérico do "Visitante" com o botão "Entrar com Spotify"
 - Endpoint que retorna, numa única requisição, os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos nos três períodos: últimas 4 semanas, 6 meses e 1 ano (`time_range` do Spotify)
 - Cache no servidor por usuário, válido por 6 horas
@@ -99,38 +101,49 @@ soundprint/
 │   ├── pages/
 │   │   ├── index.vue           # /: apresentação (deslogado) ou retrospectiva (logado)
 │   │   ├── compartilhar.vue    # /compartilhar: card com os dados reais (exige login)
+│   │   ├── montar.vue          # /montar: Monte seu card (busca, lista e card)
 │   │   └── demo/
 │   │       ├── index.vue       # /demo: retrospectiva com dados de exemplo
 │   │       └── compartilhar.vue # /demo/compartilhar: card com dados de exemplo
 │   ├── components/
 │   │   ├── AppLanding.vue      # Página de apresentação
 │   │   ├── AppNavbar.vue       # Navbar fixa, menu do usuário e faixa do modo demonstração
+│   │   ├── CardExportActions.vue # Botões "Baixar imagem" e "Compartilhar" de um card
+│   │   ├── CardPreview.vue     # Prévia reduzida de um card no tamanho real
+│   │   ├── FavoritesCard.vue   # Card do Monte seu card (nº 1 em destaque e lista)
 │   │   ├── GlowingWordmark.vue # Wordmark animado da apresentação (canvas)
 │   │   ├── OptionTabs.vue      # Abas de opção (período, formato)
 │   │   ├── RankCard.vue        # Card de um item do ranking (altura fixa)
 │   │   ├── Recap.vue           # Retrospectiva: cabeçalho, abas de período e listas de artistas, músicas e álbuns
+│   │   ├── SearchCombobox.vue  # Campo de busca com resultados em dropdown (combobox acessível)
 │   │   ├── ShareCard.vue       # Card de compartilhamento no tamanho real da imagem
 │   │   └── ShareStudio.vue     # Tela de compartilhamento: prévia, opções, baixar e compartilhar
 │   ├── composables/
+│   │   ├── use-card-builder.ts # useCardBuilder: estado do Monte seu card (tipo, itens, título, formato, localStorage)
+│   │   ├── use-card-export.ts  # useCardExport: gerar, baixar e compartilhar o PNG de um card
 │   │   └── use-recap-data.ts   # useRecapData: dados reais ou do demo; useDemoMode
 │   ├── middleware/
 │   │   └── auth.ts             # Exige login; sem sessão, redireciona para /
 │   └── utils/
+│       ├── card-types.ts       # CARD_TYPES: tipos do Monte seu card (rótulo, título padrão)
 │       ├── glow-ribbons.ts     # createGlowRibbons: efeito de faixas de luz em canvas 2D
 │       ├── periods.ts          # PERIODS: períodos com rótulo da aba e texto por extenso
 │       └── share-formats.ts    # SHARE_FORMATS: formatos do card (stories e quadrado)
 ├── server/
 │   ├── api/
+│   │   ├── search.get.ts       # GET /api/search: busca no Deezer
 │   │   └── top.get.ts          # GET /api/top: top artistas, músicas e álbuns
 │   ├── routes/
 │   │   └── auth/
 │   │       └── spotify.get.ts  # GET /auth/spotify: fluxo OAuth do Spotify
 │   └── utils/
 │       ├── albums.ts           # rankAlbums: top de álbuns a partir das músicas
+│       ├── cache-key.ts        # cacheKeyPart: trecho seguro de chave de cache
 │       └── spotify-token.ts    # getSpotifyToken: token válido, renovado se expirado
 ├── shared/
 │   ├── types/
 │   │   ├── auth.d.ts           # Tipos da sessão (User e SecureSessionData)
+│   │   ├── search.ts           # Tipos da busca (SearchType, SearchResult, SearchResponse)
 │   │   └── top.ts              # Tipos da resposta de /api/top (TopResponse e afins) e RecapUser
 │   └── utils/
 │       └── demo-data.ts        # DEMO_USER e DEMO_TOP: dados fictícios do modo demonstração
@@ -145,15 +158,15 @@ soundprint/
 - **`app/`**: código do frontend Vue (o diretório `srcDir` padrão do Nuxt 4). Usa o composable `useUserSession()` do nuxt-auth-utils para ler a sessão.
 - **`app/pages/`**: páginas do Nuxt. Cada arquivo vira uma URL; o nome segue o português da interface (ex.: `compartilhar.vue` → `/compartilhar`).
 - **`app/layouts/`**: layouts do Nuxt. O `default` coloca a navbar acima de todas as páginas.
-- **`app/composables/`**: composables auto-importados. O `useRecapData()` devolve os dados da retrospectiva (usuário, rankings, estado de carregamento e a função "Atualizar"): nas rotas sob `/demo` usa os dados fixos de `shared/utils/demo-data.ts`, e nas demais busca `/api/top`. Assim `Recap.vue` e `ShareStudio.vue` são os mesmos nas duas versões.
+- **`app/composables/`**: composables auto-importados. O `useRecapData()` devolve os dados da retrospectiva (usuário, rankings, estado de carregamento e a função "Atualizar"): nas rotas sob `/demo` usa os dados fixos de `shared/utils/demo-data.ts`, e nas demais busca `/api/top`. Assim `Recap.vue` e `ShareStudio.vue` são os mesmos nas duas versões. O `useCardBuilder()` guarda o estado do Monte seu card, e o `useCardExport()` gera o PNG de qualquer card e cuida de "Baixar imagem" e "Compartilhar" (usado em `/compartilhar` e `/montar`).
 - **`app/middleware/`**: middlewares de rota. O `auth` é usado com `definePageMeta({ middleware: "auth" })` nas páginas que exigem login.
 - **`app/utils/`**: constantes e funções do frontend, auto-importadas pelo Nuxt.
-- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Recap.vue` (a tela da retrospectiva) tem o cabeçalho com o botão "Compartilhar card", carrega os dados uma vez com `useRecapData()`, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho. O `OptionTabs.vue` é o seletor em abas usado no período e no formato. O `ShareCard.vue` é o card de compartilhamento: é renderizado no tamanho real (1080 px de largura) e as telas só o reduzem com `transform: scale`. O `ShareStudio.vue` é a tela de compartilhamento usada em `/compartilhar` e `/demo/compartilhar`. O `AppNavbar.vue` é a navbar, e o `AppLanding.vue`, a página de apresentação. O `GlowingWordmark.vue` é o wordmark animado do topo da apresentação.
+- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Recap.vue` (a tela da retrospectiva) tem o cabeçalho com o botão "Compartilhar card", carrega os dados uma vez com `useRecapData()`, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho. O `OptionTabs.vue` é o seletor em abas usado no período e no formato. O `ShareCard.vue` é o card de compartilhamento: é renderizado no tamanho real (1080 px de largura) e as telas só o reduzem com `transform: scale`. O `ShareStudio.vue` é a tela de compartilhamento usada em `/compartilhar` e `/demo/compartilhar`. O `AppNavbar.vue` é a navbar, e o `AppLanding.vue`, a página de apresentação. O `GlowingWordmark.vue` é o wordmark animado do topo da apresentação. O `CardPreview.vue` mostra um card reduzido, escalado para caber na largura disponível (até um máximo), e expõe o elemento no tamanho real para gerar a imagem; o `CardExportActions.vue` tem os botões de baixar e compartilhar; o `FavoritesCard.vue` é o card do Monte seu card; o `SearchCombobox.vue` é o campo de busca com os resultados em dropdown.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
-- **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado. O `rankAlbums(tracks, options)` é uma função pura que calcula o top de álbuns (veja [Como o top de álbuns é calculado](#como-o-top-de-álbuns-é-calculado)).
+- **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado. O `cacheKeyPart(valor)` transforma valores livres (ID de usuário, termo de busca) em chaves de cache seguras. O `rankAlbums(tracks, options)` é uma função pura que calcula o top de álbuns (veja [Como o top de álbuns é calculado](#como-o-top-de-álbuns-é-calculado)).
 - **`.claude/commands/`**: comandos personalizados do Claude Code. O `/commit` atualiza a documentação e faz o commit das mudanças.
-- **`shared/types/`**: tipos compartilhados entre app e servidor. O `auth.d.ts` estende o módulo `#auth-utils` para tipar `user` (dados públicos, visíveis no cliente) e `secure` (tokens, disponíveis só no servidor). O `top.ts` define os tipos da resposta de `/api/top`, usados pela rota e pelo componente (auto-importados pelo Nuxt).
+- **`shared/types/`**: tipos compartilhados entre app e servidor. O `auth.d.ts` estende o módulo `#auth-utils` para tipar `user` (dados públicos, visíveis no cliente) e `secure` (tokens, disponíveis só no servidor). O `top.ts` define os tipos da resposta de `/api/top` e o `search.ts`, os da busca, usados pelas rotas e pelos componentes (auto-importados pelo Nuxt).
 
 ## Páginas
 
@@ -161,8 +174,20 @@ soundprint/
 | --- | --- | --- |
 | `/` | Não | Deslogado: apresentação do app. Logado: a retrospectiva, com o botão "Compartilhar card" |
 | `/compartilhar` | Sim | Escolha de período e formato, prévia do card, "Baixar imagem" e, no celular, "Compartilhar" nativo. Sem sessão, redireciona para `/` |
+| `/montar` | Não | Monte seu card: tipo, título, busca no Deezer, lista de até 10 itens e o card com download e compartilhamento |
 | `/demo` | Não | Retrospectiva com dados de exemplo e a faixa "Modo demonstração" |
 | `/demo/compartilhar` | Não | A mesma tela de `/compartilhar`, com o card dos dados de exemplo |
+
+### Monte seu card
+
+A página `/montar` não exige login e usa a busca do [Deezer](https://www.deezer.com) (via `GET /api/search`):
+
+- **Tipo:** um por card (álbuns, músicas ou artistas). Trocar de tipo limpa a lista e o título, que volta ao padrão do novo tipo; se houver itens ou título digitado, pede confirmação antes.
+- **Busca:** dispara 350 ms depois da última tecla, a partir de 2 caracteres; uma busca nova cancela a anterior. Os resultados abrem num dropdown sobreposto logo abaixo do campo (`SearchCombobox`), sem empurrar a página, com rolagem interna. A altura máxima é o espaço visível abaixo do campo (medido com `visualViewport`, que desconta o teclado do celular), limitada a 320 px no desktop; no celular, focar o campo rola a página para deixá-lo logo abaixo da navbar. Ele continua aberto ao adicionar itens e fecha ao clicar fora, com Esc, ao limpar o campo ou pelo botão ✕ (que devolve o foco ao campo); focar o campo de novo reabre se houver termo. Ao abrir, a lista começa no topo, com o primeiro item disponível destacado. Setas ↑ ↓ movem a seleção e Enter adiciona. Segue o padrão de combobox do WAI-ARIA (`role="combobox"`, `aria-expanded`, `role="listbox"` e `aria-activedescendant`). Nos artistas, cada resultado mostra o número de fãs no Deezer (ex.: "1,2 mi de fãs"), para diferenciar artistas com o mesmo nome.
+- **Lista:** até 10 itens, sem repetição (pelo ID do Deezer). O 1º é o favorito e aparece em destaque no card. Dá para subir, descer e remover cada item. Com a lista cheia, um aviso perto do contador pede para remover um item antes de adicionar outro.
+- **Título:** o campo começa vazio e mostra o título padrão do tipo (ex.: "Meus 10 álbuns favoritos"); vazio, o card usa esse padrão.
+- **Persistência:** tipo, título, itens e formato ficam no `localStorage` (`soundprint:card-builder:v1`). Como o `localStorage` só existe no navegador, a montagem só aparece depois de lido; até lá (e no SSR), a página mostra um esqueleto, para o estado salvo aparecer de primeira, sem piscar o padrão.
+- **Card:** o `FavoritesCard` tem o nº 1 com imagem grande e os demais numa lista compacta numerada, nos formatos stories e quadrado. A prévia (`CardPreview`) escala o card para caber na coluna disponível, até 320×560 px, então não causa rolagem lateral em telas estreitas. Baixar e compartilhar seguem o mesmo fluxo de `/compartilhar` (veja abaixo).
 
 ### Modo demonstração
 
@@ -170,9 +195,9 @@ Os dados ficam em [shared/utils/demo-data.ts](shared/utils/demo-data.ts): um usu
 
 ### Como a imagem do card é gerada
 
-- A página usa os mesmos dados de `GET /api/top`, servidos pelo cache do servidor.
+- A lógica fica no composable `useCardExport()` e serve aos dois cards (`ShareCard` em `/compartilhar` e `FavoritesCard` em `/montar`). Em `/compartilhar`, os dados vêm de `GET /api/top`, servidos pelo cache do servidor.
 - O `html-to-image` (`toPng`) desenha o `ShareCard` no tamanho real, com `pixelRatio: 1`, e o arquivo é baixado como `soundprint-<período>-<formato>.png` (ex.: `soundprint-4-semanas-stories.png`).
-- As imagens do Spotify (`i.scdn.co`) respondem com `Access-Control-Allow-Origin: *`, então são baixadas direto, sem proxy no servidor. Se alguma imagem não carregar (ex.: foto de perfil vinda de outro domínio), ela é trocada por um bloco cinza no card.
+- As imagens do Spotify (`i.scdn.co`) e do Deezer (`cdn-images.dzcdn.net`) respondem com `Access-Control-Allow-Origin: *`, então são baixadas direto, sem proxy no servidor. Se alguma imagem não carregar (ex.: foto de perfil vinda de outro domínio), ela é trocada por um bloco cinza no card.
 - O PNG gerado fica guardado enquanto período, formato e dados não mudam, e serve tanto para "Baixar imagem" quanto para "Compartilhar".
 - O botão "Compartilhar" só aparece em telas de toque cujo navegador aceita arquivos na Web Share API (`navigator.canShare({ files })`). Se o navegador recusar porque gerar a imagem demorou, a página pede um novo toque, e a imagem já está pronta.
 
@@ -281,6 +306,39 @@ O Spotify não tem um endpoint de top álbuns, então a rota busca as 50 música
 - `trackCount` é quantas músicas do álbum estão entre as 50 mais ouvidas, e `bestPosition` é a melhor posição (de 1 a 50) de uma delas. Na tela, isso aparece como "3 músicas no top 50 · melhor #2".
 
 As 10 primeiras dessas 50 músicas formam a lista `tracks`, então cada período usa só duas chamadas ao Spotify (seis no total, em paralelo).
+
+### `GET /api/search`
+
+Busca artistas, músicas ou álbuns na [API pública do Deezer](https://developers.deezer.com/api) e devolve um formato normalizado. Não exige login.
+
+| Parâmetro | Valores | Descrição |
+| --- | --- | --- |
+| `type` | `artist`, `track`, `album` | O que buscar (obrigatório) |
+| `q` | texto, até 100 caracteres | Termo de busca (obrigatório; espaços nas pontas são ignorados) |
+
+Devolve até 10 resultados. `subtitle` é o artista (músicas e álbuns), `image` tem 500×500 e `fans` (só artistas) é o número de fãs no Deezer:
+
+```json
+{
+  "results": [
+    {
+      "id": "6575789",
+      "name": "Random Access Memories",
+      "subtitle": "Daft Punk",
+      "image": "https://cdn-images.dzcdn.net/images/cover/.../500x500-000000-80-0-0.jpg"
+    }
+  ]
+}
+```
+
+Exemplo de artista (`type=artist`):
+
+```json
+{ "id": "415", "name": "Nirvana", "image": "https://cdn-images.dzcdn.net/images/artist/...", "fans": 10120979 }
+```
+
+- `type` ou `q` inválidos respondem `400`. Erro do Deezer responde `502`.
+- Cada busca fica em cache por 10 minutos (`defineCachedFunction`), com a chave `tipo + termo` sem diferenciar maiúsculas.
 
 ### Rotas do nuxt-auth-utils
 
