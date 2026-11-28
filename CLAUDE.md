@@ -11,4 +11,21 @@ Retrospectiva musical do mês com login via Spotify (Nuxt 4, Nitro, Tailwind, nu
   - Dependência: seção "Stack" quando for relevante para o projeto
   - Nova pasta ou arquivo estrutural: seção "Estrutura de pastas"
 - A documentação é escrita em português.
+- Rode `pnpm typecheck` depois de mudanças em código e confirme que não há erros.
 - Use `pnpm` (não npm/yarn). O servidor de dev roda em `http://127.0.0.1:3004`.
+
+## Convenção de nomes
+
+Nomes de código em inglês; textos da interface e documentação em português.
+
+| O quê | Padrão | Exemplo |
+| --- | --- | --- |
+| Pastas | kebab-case minúsculo | `server/utils`, `shared/types` |
+| Rotas, utils e types (`server/`, `shared/`) | kebab-case minúsculo | `server/utils/spotify-token.ts`, `server/api/top.get.ts` |
+| Componentes Vue (`app/components/`) | PascalCase | `Recap.vue`, `RankCard.vue` |
+| Funções e variáveis | camelCase | `getSpotifyToken`, `rankAlbums` |
+| Tipos e interfaces | PascalCase | `TopResponse`, `TopAlbum` |
+| Constantes de configuração | UPPER_SNAKE_CASE | `MIN_TRACKS_PER_ALBUM`, `CACHE_MAX_AGE` |
+
+- Campos que vêm direto da API do Spotify mantêm o nome original (ex.: `time_range`, `short_term`, `external_urls`).
+- Exceção: a URL pública `/auth/spotify` (arquivo `server/routes/auth/spotify.get.ts`) não muda, porque está cadastrada como Redirect URI no Spotify.
