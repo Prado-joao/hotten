@@ -131,6 +131,7 @@ soundprint/
 │       └── share-formats.ts    # SHARE_FORMATS: formatos do card (stories e quadrado)
 ├── server/
 │   ├── api/
+│   │   ├── image.get.ts        # GET /api/image: proxy das imagens do Spotify e do Deezer
 │   │   ├── search.get.ts       # GET /api/search: busca no Deezer
 │   │   └── top.get.ts          # GET /api/top: top artistas, músicas e álbuns
 │   ├── routes/
@@ -183,7 +184,7 @@ soundprint/
 A página `/montar` não exige login e usa a busca do [Deezer](https://www.deezer.com) (via `GET /api/search`):
 
 - **Tipo:** um por card (álbuns, músicas ou artistas). Trocar de tipo limpa a lista e o título, que volta ao padrão do novo tipo; se houver itens ou título digitado, pede confirmação antes.
-- **Busca:** dispara 350 ms depois da última tecla, a partir de 2 caracteres; uma busca nova cancela a anterior. Os resultados abrem num dropdown sobreposto logo abaixo do campo (`SearchCombobox`), sem empurrar a página, com rolagem interna. A altura máxima é o espaço visível abaixo do campo (medido com `visualViewport`, que desconta o teclado do celular), limitada a 320 px no desktop; no celular, focar o campo rola a página para deixá-lo logo abaixo da navbar. Ele continua aberto ao adicionar itens e fecha ao clicar fora, com Esc, ao limpar o campo ou pelo botão ✕ (que devolve o foco ao campo); focar o campo de novo reabre se houver termo. Ao abrir, a lista começa no topo, com o primeiro item disponível destacado. Setas ↑ ↓ movem a seleção e Enter adiciona. Segue o padrão de combobox do WAI-ARIA (`role="combobox"`, `aria-expanded`, `role="listbox"` e `aria-activedescendant`). Nos artistas, cada resultado mostra o número de fãs no Deezer (ex.: "1,2 mi de fãs"), para diferenciar artistas com o mesmo nome.
+- **Busca:** dispara 350 ms depois da última tecla, a partir de 2 caracteres; uma busca nova cancela a anterior. Os resultados abrem num dropdown sobreposto logo abaixo do campo (`SearchCombobox`), sem empurrar a página, com rolagem interna. A altura máxima é o espaço visível abaixo do campo (medido com `visualViewport`, que desconta o teclado do celular), limitada a 320 px no desktop; no celular, tocar no campo rola a página para deixá-lo logo abaixo da navbar. Ele continua aberto ao adicionar itens, para adicionar vários seguidos; ao adicionar o 10º, fecha e tira o foco do campo (o teclado do celular fecha). Também fecha com Esc, ao limpar o campo, pelo botão ✕ (que devolve o foco ao campo) ou com um toque fora, que também tira o foco do campo. Só um foco pedido pela pessoa (toque no campo ou no rótulo, ou Tab) reabre o dropdown e rola a página: focos disparados pelo navegador, como o do Safari no iOS ao reajustar a página, são ignorados. Ao abrir, a lista começa no topo, com o primeiro item disponível destacado. Itens que já estão na lista mostram "Remover" (botão secundário) em vez de "Adicionar". Setas ↑ ↓ movem a seleção, e Enter adiciona o item ou, se ele já está na lista, remove. Segue o padrão de combobox do WAI-ARIA (`role="combobox"`, `aria-expanded`, `role="listbox"` e `aria-activedescendant`). Nos artistas, cada resultado mostra o número de fãs no Deezer (ex.: "1,2 mi de fãs"), para diferenciar artistas com o mesmo nome.
 - **Lista:** até 10 itens, sem repetição (pelo ID do Deezer). O 1º é o favorito e aparece em destaque no card. Dá para subir, descer e remover cada item. Com a lista cheia, um aviso perto do contador pede para remover um item antes de adicionar outro.
 - **Título:** o campo começa vazio e mostra o título padrão do tipo (ex.: "Meus 10 álbuns favoritos"); vazio, o card usa esse padrão.
 - **Persistência:** tipo, título, itens e formato ficam no `localStorage` (`soundprint:card-builder:v1`). Como o `localStorage` só existe no navegador, a montagem só aparece depois de lido; até lá (e no SSR), a página mostra um esqueleto, para o estado salvo aparecer de primeira, sem piscar o padrão.
@@ -197,7 +198,9 @@ Os dados ficam em [shared/utils/demo-data.ts](shared/utils/demo-data.ts): um usu
 
 - A lógica fica no composable `useCardExport()` e serve aos dois cards (`ShareCard` em `/compartilhar` e `FavoritesCard` em `/montar`). Em `/compartilhar`, os dados vêm de `GET /api/top`, servidos pelo cache do servidor.
 - O `html-to-image` (`toPng`) desenha o `ShareCard` no tamanho real, com `pixelRatio: 1`, e o arquivo é baixado como `soundprint-<período>-<formato>.png` (ex.: `soundprint-4-semanas-stories.png`).
-- As imagens do Spotify (`i.scdn.co`) e do Deezer (`cdn-images.dzcdn.net`) respondem com `Access-Control-Allow-Origin: *`, então são baixadas direto, sem proxy no servidor. Se alguma imagem não carregar (ex.: foto de perfil vinda de outro domínio), ela é trocada por um bloco cinza no card.
+- Antes de desenhar, cada imagem do card é baixada pelo proxy `GET /api/image`, convertida em data URL e decodificada (`img.decode()`). Assim o desenho não depende de downloads nem do cache do navegador: no Safari do iOS, imagens ainda não decodificadas saíam em branco. Depois, os `src` originais são restaurados. As data URLs ficam guardadas na memória da página (até 60), então gerar de novo não baixa tudo outra vez.
+- No WebKit (Safari e qualquer navegador no iOS), o PNG é gerado duas vezes e vale o segundo: a primeira passada às vezes sai com imagens em branco.
+- Se alguma imagem não puder ser baixada (ex.: foto de perfil de um domínio fora da lista do proxy), ela vira um bloco cinza no card, nunca um espaço em branco.
 - O PNG gerado fica guardado enquanto período, formato e dados não mudam, e serve tanto para "Baixar imagem" quanto para "Compartilhar".
 - O botão "Compartilhar" só aparece em telas de toque cujo navegador aceita arquivos na Web Share API (`navigator.canShare({ files })`). Se o navegador recusar porque gerar a imagem demorou, a página pede um novo toque, e a imagem já está pronta.
 
@@ -339,6 +342,18 @@ Exemplo de artista (`type=artist`):
 
 - `type` ou `q` inválidos respondem `400`. Erro do Deezer responde `502`.
 - Cada busca fica em cache por 10 minutos (`defineCachedFunction`), com a chave `tipo + termo` sem diferenciar maiúsculas.
+
+### `GET /api/image`
+
+Proxy das imagens usadas nos cards, para o navegador poder convertê-las em data URL antes de gerar o PNG (veja [Como a imagem do card é gerada](#como-a-imagem-do-card-é-gerada)). Não exige login.
+
+| Parâmetro | Descrição |
+| --- | --- |
+| `url` | URL completa da imagem (obrigatório) |
+
+- Aceita só HTTPS, sem porta nem usuário na URL, e só os hosts de imagem do Spotify (`i.scdn.co`, `mosaic.scdn.co`, `image-cdn-ak.spotifycdn.com`, `image-cdn-fa.spotifycdn.com`) e do Deezer (`cdn-images.dzcdn.net`, `e-cdns-images.dzcdn.net`). O resto responde `400`.
+- Não segue redirecionamentos e só repassa respostas com `content-type` de imagem e até 5 MB; fora disso, ou se a origem falhar ou demorar mais de 8 s, responde `502`.
+- Devolve a imagem com o `content-type` da origem e `Cache-Control: public, max-age=2592000, immutable` (30 dias), já que as URLs dessas CDNs mudam quando a imagem muda.
 
 ### Rotas do nuxt-auth-utils
 

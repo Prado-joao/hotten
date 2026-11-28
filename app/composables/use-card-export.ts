@@ -1,9 +1,91 @@
 import { toPng } from "html-to-image";
 import type { MaybeRefOrGetter } from "vue";
 
-/** GIF transparente 1x1 usado no lugar de imagens que não puderem ser baixadas. */
-const IMAGE_PLACEHOLDER =
-  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+/** Bloco cinza (zinc-800) usado no lugar de imagens que não puderem ser baixadas. */
+const IMAGE_PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="#27272a"/></svg>',
+)}`;
+/** Quantas imagens convertidas ficam guardadas para as próximas exportações. */
+const DATA_URL_CACHE_SIZE = 60;
+
+/** Data URLs já convertidas, por URL original (compartilhado entre os cards). */
+const dataUrlCache = new Map<string, Promise<string>>();
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+/** Baixa a imagem pelo proxy do app (`/api/image`) e devolve como data URL. */
+function toDataUrl(src: string): Promise<string> {
+  const cached = dataUrlCache.get(src);
+  if (cached) return cached;
+
+  const promise = fetch(`/api/image?url=${encodeURIComponent(src)}`)
+    .then((response) => {
+      if (!response.ok) throw new Error(`Imagem indisponível: ${src}`);
+      return response.blob();
+    })
+    .then(blobToDataUrl);
+  promise.catch(() => dataUrlCache.delete(src));
+
+  dataUrlCache.set(src, promise);
+  if (dataUrlCache.size > DATA_URL_CACHE_SIZE) {
+    dataUrlCache.delete(dataUrlCache.keys().next().value!);
+  }
+  return promise;
+}
+
+/**
+ * Troca o `src` de cada imagem do card por um data URL e espera cada uma
+ * decodificar. Assim o html-to-image não depende de downloads nem do cache do
+ * navegador (no Safari do iOS, imagens ainda não decodificadas saem em branco).
+ * Devolve uma função que restaura os `src` originais.
+ */
+async function inlineImages(root: HTMLElement): Promise<() => void> {
+  const images = [...root.querySelectorAll("img")];
+  const originals = images.map((img) => img.getAttribute("src"));
+
+  await Promise.all(
+    images.map(async (img, i) => {
+      const src = originals[i];
+      if (!src) return;
+      img.src = src.startsWith("data:")
+        ? src
+        : await toDataUrl(src).catch(() => IMAGE_PLACEHOLDER);
+      try {
+        await img.decode();
+      } catch {
+        img.src = IMAGE_PLACEHOLDER;
+        await img.decode().catch(() => {});
+      }
+    }),
+  );
+
+  return () =>
+    images.forEach((img, i) => {
+      const src = originals[i];
+      if (src) img.setAttribute("src", src);
+    });
+}
+
+/**
+ * WebKit (Safari e qualquer navegador no iOS) às vezes desenha imagens em
+ * branco na primeira passada do html-to-image; a segunda sai certa.
+ */
+function needsWarmupPass(): boolean {
+  const ua = navigator.userAgent;
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isDesktopSafari =
+    /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua);
+  return isIOS || isDesktopSafari;
+}
 
 export interface UseCardExportOptions {
   /** Elemento do card, no tamanho real. */
@@ -39,12 +121,21 @@ export function useCardExport(options: UseCardExportOptions) {
     const element = toValue(options.element);
     if (!element) throw new Error("Card não encontrado");
 
-    const dataUrl = await toPng(element, {
+    const renderOptions = {
       width: toValue(options.width),
       height: toValue(options.height),
       pixelRatio: 1,
       imagePlaceholder: IMAGE_PLACEHOLDER,
-    });
+    };
+    const restoreImages = await inlineImages(element);
+    let dataUrl: string;
+    try {
+      // No WebKit, a 1ª passada só "aquece" o desenho; vale a 2ª.
+      if (needsWarmupPass()) await toPng(element, renderOptions);
+      dataUrl = await toPng(element, renderOptions);
+    } finally {
+      restoreImages();
+    }
     const blob = await (await fetch(dataUrl)).blob();
 
     if (image) URL.revokeObjectURL(image.url);

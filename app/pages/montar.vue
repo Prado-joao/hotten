@@ -155,12 +155,10 @@ const exporter = useCardExport({
 
         <!-- Busca: resultados num dropdown sobreposto -->
         <div class="flex flex-col gap-2">
-          <label for="card-search" class="text-sm font-semibold text-zinc-400">
-            Buscar
-          </label>
           <SearchCombobox
             v-model="query"
             input-id="card-search"
+            label="Buscar"
             :type="type"
             :results="results"
             :searching="searching"
@@ -170,6 +168,7 @@ const exporter = useCardExport({
             :is-added="builder.has"
             :full="isFull"
             @add="builder.add"
+            @remove="builder.remove"
           />
           <p class="text-xs text-zinc-500">
             Busca por

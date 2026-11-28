@@ -5,8 +5,10 @@
  * abertura e o fechamento, o teclado e a acessibilidade.
  */
 const props = defineProps<{
-  /** id do campo (para o <label for> de fora) */
+  /** id do campo */
   inputId: string;
+  /** Rótulo visível do campo */
+  label: string;
   type: SearchType;
   results: SearchResult[];
   searching: boolean;
@@ -19,7 +21,10 @@ const props = defineProps<{
   full: boolean;
 }>();
 
-const emit = defineEmits<{ add: [result: SearchResult] }>();
+const emit = defineEmits<{
+  add: [result: SearchResult];
+  remove: [id: string];
+}>();
 const query = defineModel<string>({ required: true });
 
 /** Altura máxima do dropdown no desktop (no celular, vale o espaço visível). */
@@ -31,6 +36,11 @@ const GAP = 8;
 const BOTTOM_MARGIN = 12;
 /** Espera o teclado do celular abrir antes de rolar a página. */
 const FOCUS_SCROLL_DELAY_MS = 250;
+/**
+ * Tempo entre o toque no campo (ou o Tab) e o foco para contar como pedido da
+ * pessoa. No iOS, o foco de um toque só chega no fim do toque.
+ */
+const FOCUS_INTENT_MS = 1000;
 
 const root = useTemplateRef<HTMLElement>("root");
 const input = useTemplateRef<HTMLInputElement>("input");
@@ -46,8 +56,11 @@ const maxHeight = ref<number | null>(null);
 
 const hasTerm = computed(() => query.value.trim().length >= props.minLength);
 const canAdd = (result: SearchResult) => !props.full && !props.isAdded(result.id);
+/** Item da lista (pode remover) ou que ainda cabe nela (pode adicionar). */
+const canToggle = (result: SearchResult) =>
+  props.isAdded(result.id) || canAdd(result);
 const statusOf = (result: SearchResult) =>
-  props.isAdded(result.id) ? "Adicionado" : props.full ? "Lista cheia" : "Adicionar";
+  props.isAdded(result.id) ? "Remover" : props.full ? "Lista cheia" : "Adicionar";
 
 const isMobile = () => window.matchMedia("(max-width: 639px)").matches;
 
@@ -61,9 +74,26 @@ watch(query, () => {
 /** Ligado só enquanto o foco volta ao campo pelo botão ✕ (não reabre). */
 let returningFocus = false;
 let focusScrollTimer: ReturnType<typeof setTimeout> | undefined;
+/** Quando a pessoa tocou no campo ou no rótulo, ou apertou Tab. */
+let focusIntentAt = 0;
+
+function markFocusIntent() {
+  focusIntentAt = performance.now();
+}
+function onRootPointerDown(event: PointerEvent) {
+  if ((event.target as Element).closest("input, label")) markFocusIntent();
+}
+function onDocumentKeydown(event: KeyboardEvent) {
+  if (event.key === "Tab") markFocusIntent();
+}
 
 function onFocus() {
-  if (returningFocus) return;
+  // Só um foco pedido pela pessoa abre o dropdown e rola a página. Focos que o
+  // navegador dispara sozinho (no iOS, ao ajustar a página com o campo focado)
+  // são ignorados.
+  const requested = performance.now() - focusIntentAt < FOCUS_INTENT_MS;
+  focusIntentAt = 0;
+  if (returningFocus || !requested) return;
   if (hasTerm.value) open.value = true;
   // No celular, sobe o campo para perto do topo (abaixo da navbar, pelo
   // scroll-margin), deixando espaço para os resultados acima do teclado.
@@ -89,9 +119,23 @@ function closeAndFocus() {
   returningFocus = false;
 }
 
-function add(result: SearchResult) {
-  // O dropdown continua aberto, para adicionar vários seguidos.
-  if (canAdd(result)) emit("add", result);
+/** Fecha e tira o foco do campo (no celular, o teclado fecha junto). */
+function dismiss() {
+  close();
+  input.value?.blur();
+}
+
+/** Adiciona o item ou, se ele já está na lista, remove. */
+async function toggle(result: SearchResult) {
+  if (props.isAdded(result.id)) {
+    emit("remove", result.id);
+    return;
+  }
+  if (!canAdd(result)) return;
+  emit("add", result);
+  // O dropdown continua aberto para adicionar vários seguidos, até a lista encher.
+  await nextTick();
+  if (props.full) dismiss();
 }
 
 // --- Destaque e rolagem da lista -------------------------------------------
@@ -157,7 +201,7 @@ function onKeydown(event: KeyboardEvent) {
       const result = props.results[active.value];
       if (open.value && result) {
         event.preventDefault();
-        add(result);
+        toggle(result);
       }
       break;
     }
@@ -215,19 +259,32 @@ watch(open, async (isOpen) => {
 
 // --- Clique fora ------------------------------------------------------------
 
+/**
+ * Toque fora fecha e tira o foco do campo. No iOS, tocar num botão não move o
+ * foco: sem o blur, o campo continuaria focado e o Safari rolaria até ele a
+ * cada mudança de layout (ex.: trocar o formato do card).
+ */
 function onDocumentPointerDown(event: PointerEvent) {
-  if (open.value && !root.value?.contains(event.target as Node)) close();
+  if (root.value?.contains(event.target as Node)) return;
+  if (open.value || document.activeElement === input.value) dismiss();
 }
-onMounted(() => document.addEventListener("pointerdown", onDocumentPointerDown));
+onMounted(() => {
+  document.addEventListener("pointerdown", onDocumentPointerDown);
+  document.addEventListener("keydown", onDocumentKeydown);
+});
 onBeforeUnmount(() => {
   document.removeEventListener("pointerdown", onDocumentPointerDown);
+  document.removeEventListener("keydown", onDocumentKeydown);
   listenViewport(false);
   clearTimeout(focusScrollTimer);
 });
 </script>
 
 <template>
-  <div ref="root" class="relative">
+  <div ref="root" class="relative" @pointerdown="onRootPointerDown">
+    <label :for="inputId" class="mb-2 block text-sm font-semibold text-zinc-400">
+      {{ label }}
+    </label>
     <!-- scroll-mt-20: ao rolar até o campo, ele fica abaixo da navbar fixa -->
     <input
       :id="inputId"
@@ -288,15 +345,15 @@ onBeforeUnmount(() => {
           :key="result.id"
           role="option"
           :aria-selected="i === active"
-          :aria-disabled="!canAdd(result)"
+          :aria-disabled="!canToggle(result)"
           class="flex cursor-pointer items-center gap-3 rounded-lg p-2"
           :class="[
             i === active ? 'bg-zinc-800' : '',
-            canAdd(result) ? '' : 'cursor-default opacity-60',
+            canToggle(result) ? '' : 'cursor-default opacity-60',
           ]"
           @mousedown.prevent
           @mouseenter="active = i"
-          @click="add(result)"
+          @click="toggle(result)"
         >
           <img
             v-if="result.image"
@@ -325,7 +382,7 @@ onBeforeUnmount(() => {
             class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold"
             :class="
               isAdded(result.id)
-                ? 'text-green-400'
+                ? 'border border-zinc-600 text-zinc-200'
                 : full
                   ? 'text-zinc-500'
                   : 'bg-green-500 text-black'
