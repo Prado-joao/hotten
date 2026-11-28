@@ -1,6 +1,19 @@
 # Soundprint
 
-Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soundprint mostra seus **artistas, músicas e álbuns mais ouvidos** em três períodos (4 semanas, 6 meses e 1 ano), com um card para compartilhar nas redes sociais.
+Retrospectiva musical feita a partir da sua conta do Spotify.
+
+## Por que o Soundprint existe
+
+O Spotify mostra estatísticas musicais semana a semana, mas só de artistas e músicas. Não existe mais uma visão mensal, e a retrospectiva anual só aparece uma vez por ano, no fim de dezembro. Para quem gosta de acompanhar e compartilhar o próprio gosto musical, fica faltando um meio-termo.
+
+Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi no mês, incluindo os álbuns, e foi daí que nasceu o Soundprint.
+
+**O que o Soundprint resolve:**
+
+- **Retrospectiva quando você quiser**: últimas 4 semanas, 6 meses ou 1 ano, sem esperar o fim do ano.
+- **Álbuns também**: além de artistas e músicas, mostra os álbuns mais ouvidos, calculados a partir das suas músicas.
+- **Card para compartilhar**: gera uma imagem pronta para stories ou feed.
+- **Monte seu card**: mesmo sem conectar o Spotify, qualquer pessoa pode montar o próprio top 10 de artistas, músicas ou álbuns e compartilhar.
 
 ## Stack
 
