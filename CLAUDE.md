@@ -1,0 +1,14 @@
+# Soundprint
+
+Retrospectiva musical do mês com login via Spotify (Nuxt 4, Nitro, Tailwind, nuxt-auth-utils, pnpm). Veja o [README.md](README.md) para a visão geral, a estrutura e as rotas.
+
+## Regras
+
+- **Mantenha o README.md atualizado.** Sempre que uma funcionalidade, rota, variável de ambiente ou dependência for adicionada ou alterada, atualize a seção correspondente do README.md na mesma alteração:
+  - Funcionalidade: seção "Funcionalidades" (mova itens de "Planejadas" para "Atuais" quando forem implementados)
+  - Rota (`server/api`, `server/routes`): seção "Rotas", com método, caminho e formato da resposta
+  - Variável de ambiente: tabela de variáveis do README **e** o `.env.example` (sem valores reais)
+  - Dependência: seção "Stack" quando for relevante para o projeto
+  - Nova pasta ou arquivo estrutural: seção "Estrutura de pastas"
+- A documentação é escrita em português.
+- Use `pnpm` (não npm/yarn). O servidor de dev roda em `http://127.0.0.1:3004`.
