@@ -1,6 +1,6 @@
 # Soundprint
 
-Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soundprint mostra seus **artistas e músicas mais ouvidos** nas últimas semanas.
+Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soundprint mostra seus **artistas, músicas e álbuns mais ouvidos** em três períodos (4 semanas, 6 meses e 1 ano), com um card para compartilhar nas redes sociais.
 
 ## Stack
 
@@ -8,6 +8,7 @@ Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soun
 - Node com [Nitro](https://nitro.build): servidor e rotas de API (embutido no Nuxt)
 - [Tailwind CSS](https://tailwindcss.com) via `@nuxtjs/tailwindcss`
 - [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils): login OAuth com Spotify e sessão em cookie criptografado
+- [html-to-image](https://github.com/bubkoo/html-to-image): gera o PNG do card de compartilhamento no navegador
 - [pnpm](https://pnpm.io): gerenciador de pacotes
 
 ## Funcionalidades
@@ -22,10 +23,10 @@ Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soun
 - Top 10 álbuns, calculado a partir das 50 músicas mais ouvidas do período, com pontuação ponderada pela posição de cada música
 - Seletor de período em abas ("4 semanas", "6 meses" e "1 ano"): a troca é instantânea, sem nova requisição
 - Indicação de quando os dados foram buscados ("Atualizado há X minutos") e botão "Atualizar", que busca dados novos ignorando o cache sem apagar a tela
+- **Card compartilhável** (página `/compartilhar`): card no estilo "Wrapped" com nome e foto do usuário, top 5 artistas, top 5 músicas e o álbum nº 1, nos formatos stories (1080×1920) e quadrado (1080×1080). Prévia reduzida na tela, botão "Baixar imagem" (PNG no tamanho real) e, no celular, botão "Compartilhar" nativo (Web Share API)
 
 ### Planejadas
 
-- **Card compartilhável**: imagem com o resumo do mês, pronta para postar em redes sociais
 - **Integração com Last.fm**: usar o histórico de scrobbles como fonte de dados, além do Spotify
 - **Histórico mensal**: salvar cada retrospectiva para comparar meses
 
@@ -88,10 +89,20 @@ Acesse **http://127.0.0.1:3004** (use `127.0.0.1`, e não `localhost`, para que 
 ```
 soundprint/
 ├── app/
-│   ├── app.vue                 # Página principal: login, saudação e logout
-│   └── components/
-│       ├── RankCard.vue        # Card de um item do ranking (altura fixa)
-│       └── Recap.vue           # Retrospectiva: abas de período e listas de artistas, músicas e álbuns
+│   ├── app.vue                 # Raiz: só renderiza a página atual (<NuxtPage />)
+│   ├── pages/
+│   │   ├── index.vue           # /: login, saudação, botões Compartilhar e Sair, retrospectiva
+│   │   └── compartilhar.vue    # /compartilhar: prévia, opções e download do card (exige login)
+│   ├── components/
+│   │   ├── OptionTabs.vue      # Abas de opção (período, formato)
+│   │   ├── RankCard.vue        # Card de um item do ranking (altura fixa)
+│   │   ├── Recap.vue           # Retrospectiva: abas de período e listas de artistas, músicas e álbuns
+│   │   └── ShareCard.vue       # Card de compartilhamento no tamanho real da imagem
+│   ├── middleware/
+│   │   └── auth.ts             # Exige login; sem sessão, redireciona para /
+│   └── utils/
+│       ├── periods.ts          # PERIODS: períodos com rótulo da aba e texto por extenso
+│       └── share-formats.ts    # SHARE_FORMATS: formatos do card (stories e quadrado)
 ├── server/
 │   ├── api/
 │   │   └── top.get.ts          # GET /api/top: top artistas, músicas e álbuns
@@ -114,12 +125,30 @@ soundprint/
 ```
 
 - **`app/`**: código do frontend Vue (o diretório `srcDir` padrão do Nuxt 4). Usa o composable `useUserSession()` do nuxt-auth-utils para ler a sessão.
-- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Recap.vue` (a tela da retrospectiva) busca `/api/top` uma vez, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho.
+- **`app/pages/`**: páginas do Nuxt. Cada arquivo vira uma URL; o nome segue o português da interface (ex.: `compartilhar.vue` → `/compartilhar`).
+- **`app/middleware/`**: middlewares de rota. O `auth` é usado com `definePageMeta({ middleware: "auth" })` nas páginas que exigem login.
+- **`app/utils/`**: constantes e funções do frontend, auto-importadas pelo Nuxt.
+- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Recap.vue` (a tela da retrospectiva) busca `/api/top` uma vez, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho. O `OptionTabs.vue` é o seletor em abas usado no período e no formato. O `ShareCard.vue` é o card de compartilhamento: é renderizado no tamanho real (1080 px de largura) e a página `/compartilhar` só o reduz na tela com `transform: scale`.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
 - **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado. O `rankAlbums(tracks, options)` é uma função pura que calcula o top de álbuns (veja [Como o top de álbuns é calculado](#como-o-top-de-álbuns-é-calculado)).
 - **`.claude/commands/`**: comandos personalizados do Claude Code. O `/commit` atualiza a documentação e faz o commit das mudanças.
 - **`shared/types/`**: tipos compartilhados entre app e servidor. O `auth.d.ts` estende o módulo `#auth-utils` para tipar `user` (dados públicos, visíveis no cliente) e `secure` (tokens, disponíveis só no servidor). O `top.ts` define os tipos da resposta de `/api/top`, usados pela rota e pelo componente (auto-importados pelo Nuxt).
+
+## Páginas
+
+| Caminho | Login | O que faz |
+| --- | --- | --- |
+| `/` | Não | Botão de login; logado, mostra a saudação, os botões "Compartilhar" e "Sair" e a retrospectiva |
+| `/compartilhar` | Sim | Escolha de período e formato, prévia do card, "Baixar imagem" e, no celular, "Compartilhar" nativo. Sem sessão, redireciona para `/` |
+
+### Como a imagem do card é gerada
+
+- A página usa os mesmos dados de `GET /api/top`, servidos pelo cache do servidor.
+- O `html-to-image` (`toPng`) desenha o `ShareCard` no tamanho real, com `pixelRatio: 1`, e o arquivo é baixado como `soundprint-<período>-<formato>.png` (ex.: `soundprint-4-semanas-stories.png`).
+- As imagens do Spotify (`i.scdn.co`) respondem com `Access-Control-Allow-Origin: *`, então são baixadas direto, sem proxy no servidor. Se alguma imagem não carregar (ex.: foto de perfil vinda de outro domínio), ela é trocada por um bloco cinza no card.
+- O PNG gerado fica guardado enquanto período, formato e dados não mudam, e serve tanto para "Baixar imagem" quanto para "Compartilhar".
+- O botão "Compartilhar" só aparece em telas de toque cujo navegador aceita arquivos na Web Share API (`navigator.canShare({ files })`). Se o navegador recusar porque gerar a imagem demorou, a página pede um novo toque, e a imagem já está pronta.
 
 ## Rotas
 
