@@ -39,10 +39,12 @@ const features = [
 </script>
 
 <template>
+  <GlowingWordmark />
+
   <div class="mx-auto max-w-6xl px-4">
     <!-- Destaque -->
     <section
-      class="flex flex-col items-center gap-12 py-16 md:flex-row md:justify-between md:py-24"
+      class="flex flex-col items-center gap-12 pb-16 pt-4 md:flex-row md:justify-between md:pb-24 md:pt-8"
     >
       <div class="max-w-xl text-center md:text-left">
         <p
