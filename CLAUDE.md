@@ -23,7 +23,7 @@ Nomes de código em inglês; textos da interface e documentação em português.
 | Pastas | kebab-case minúsculo | `server/utils`, `shared/types` |
 | Rotas, utils e types (`server/`, `shared/`) | kebab-case minúsculo | `server/utils/spotify-token.ts`, `server/api/top.get.ts` |
 | Componentes Vue (`app/components/`) | PascalCase | `Recap.vue`, `RankCard.vue` |
-| Middlewares e utils do app (`app/middleware/`, `app/utils/`) | kebab-case minúsculo | `auth.ts`, `share-formats.ts` |
+| Middlewares, composables, layouts e utils (`app/middleware/`, `app/composables/`, `app/layouts/`, `app/utils/`, `shared/utils/`) | kebab-case minúsculo | `auth.ts`, `use-recap-data.ts`, `demo-data.ts` |
 | Páginas (`app/pages/`) | kebab-case minúsculo, em português | `compartilhar.vue` |
 | Funções e variáveis | camelCase | `getSpotifyToken`, `rankAlbums` |
 | Tipos e interfaces | PascalCase | `TopResponse`, `TopAlbum` |

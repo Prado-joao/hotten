@@ -1,29 +1,10 @@
 <script setup lang="ts">
+const { demo, user, data, status, refreshing, refreshError, refresh } =
+  await useRecapData();
+
 const range = ref<TopRange>("short_term");
-
-// Os três períodos chegam numa única requisição; trocar de aba não busca nada.
-const { data, status, error } = await useFetch<TopResponse>("/api/top");
 const current = computed(() => data.value?.[range.value]);
-
-// "Atualizar": busca ignorando o cache do servidor. Os dados antigos continuam
-// na tela até os novos chegarem, porque `data` só é trocado no fim.
-const refreshing = ref(false);
-const refreshError = ref(false);
-
-async function refresh() {
-  if (refreshing.value) return;
-  refreshing.value = true;
-  refreshError.value = false;
-  try {
-    data.value = await $fetch<TopResponse>("/api/top", {
-      query: { refresh: "true" },
-    });
-  } catch {
-    refreshError.value = true;
-  } finally {
-    refreshing.value = false;
-  }
-}
+const shareLink = demo ? "/demo/compartilhar" : "/compartilhar";
 
 // O relógio só existe no cliente (evita diferença de hidratação com o SSR)
 // e avança a cada 30 segundos para o texto "Atualizado há..." não ficar parado.
@@ -53,7 +34,24 @@ const updatedLabel = computed(() => {
 </script>
 
 <template>
-  <section class="w-full max-w-6xl px-4">
+  <section class="mx-auto w-full max-w-6xl px-4 py-10">
+    <div
+      class="mb-8 flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left"
+    >
+      <div>
+        <h1 class="text-3xl font-extrabold sm:text-4xl">Sua retrospectiva</h1>
+        <p v-if="user" class="mt-1 text-zinc-400">
+          Olá, {{ user.name }}! Estes são os seus mais ouvidos.
+        </p>
+      </div>
+      <NuxtLink
+        :to="shareLink"
+        class="shrink-0 rounded-full bg-green-500 px-5 py-2.5 font-semibold text-black hover:bg-green-400"
+      >
+        Compartilhar card
+      </NuxtLink>
+    </div>
+
     <OptionTabs
       v-model="range"
       :options="PERIODS"
@@ -64,7 +62,8 @@ const updatedLabel = computed(() => {
     <div
       class="mb-8 mt-3 flex min-h-5 items-center justify-center gap-2 text-xs text-zinc-500"
     >
-      <template v-if="data">
+      <span v-if="demo">Dados de exemplo</span>
+      <template v-else-if="data">
         <span v-if="updatedLabel">{{ updatedLabel }}</span>
         <span v-if="updatedLabel" aria-hidden="true">·</span>
         <button
@@ -87,7 +86,7 @@ const updatedLabel = computed(() => {
     >
       Carregando sua retrospectiva...
     </p>
-    <p v-else-if="!data && error" class="text-center text-red-400">
+    <p v-else-if="!data" class="text-center text-red-400">
       Não foi possível carregar seus dados.
     </p>
 

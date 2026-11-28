@@ -36,3 +36,9 @@ export type TopResponse = Record<TopRange, TopPeriod> & {
   /** Quando os dados foram buscados no Spotify (ISO 8601) */
   fetchedAt: string;
 };
+
+/** Usuário exibido na retrospectiva e no card (real ou de demonstração) */
+export interface RecapUser {
+  name: string;
+  avatar?: string;
+}
