@@ -16,8 +16,9 @@ Retrospectiva musical do mês. Você faz login com sua conta do Spotify e o Soun
 
 - Login com Spotify (OAuth) com os escopos `user-read-email` e `user-top-read`
 - Sessão do usuário com nome e foto de perfil, e botão de logout
-- Endpoint que retorna os 10 artistas e as 10 músicas mais ouvidas em um período: últimas 4 semanas, 6 meses ou 1 ano (`time_range` do Spotify)
-- Tela da retrospectiva com as listas numeradas de top artistas e top músicas, com capa/foto e link para o Spotify
+- Endpoint que retorna os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos em um período: últimas 4 semanas, 6 meses ou 1 ano (`time_range` do Spotify)
+- Tela da retrospectiva com as listas numeradas de top artistas, top músicas e top álbuns (três colunas no desktop, empilhadas no celular), com capa/foto e link para o Spotify
+- Top 10 álbuns, calculado a partir das 50 músicas mais ouvidas do período, com pontuação ponderada pela posição de cada música
 - Seletor de período em abas ("4 semanas", "6 meses" e "1 ano") que recarrega as listas automaticamente
 
 ### Planejadas
@@ -86,18 +87,21 @@ soundprint/
 ├── app/
 │   ├── app.vue                 # Página principal: login, saudação e logout
 │   └── components/
-│       └── Retrospectiva.vue   # Abas de período e listas de top artistas e músicas
+│       ├── RankCard.vue        # Card de um item do ranking (altura fixa)
+│       └── Retrospectiva.vue   # Abas de período e listas de artistas, músicas e álbuns
 ├── server/
 │   ├── api/
-│   │   └── top.get.ts          # GET /api/top: top artistas e músicas
+│   │   └── top.get.ts          # GET /api/top: top artistas, músicas e álbuns
 │   ├── routes/
 │   │   └── auth/
 │   │       └── spotify.get.ts  # GET /auth/spotify: fluxo OAuth do Spotify
 │   └── utils/
+│       ├── albums.ts           # rankAlbums: top de álbuns a partir das músicas
 │       └── spotify.ts          # getSpotifyToken: token válido, renovado se expirado
 ├── shared/
 │   └── types/
-│       └── auth.d.ts           # Tipos da sessão (User e SecureSessionData)
+│       ├── auth.d.ts           # Tipos da sessão (User e SecureSessionData)
+│       └── top.ts              # Tipos da resposta de /api/top (TopResponse e afins)
 ├── public/                     # Arquivos estáticos (favicon, robots.txt)
 ├── .claude/
 │   └── commands/
@@ -107,12 +111,12 @@ soundprint/
 ```
 
 - **`app/`**: código do frontend Vue (o diretório `srcDir` padrão do Nuxt 4). Usa o composable `useUserSession()` do nuxt-auth-utils para ler a sessão.
-- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Retrospectiva.vue` tem as abas de período, busca `/api/top?range=...` (recarregando ao trocar de aba) e exibe os rankings, com estados de carregamento e erro.
+- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Retrospectiva.vue` tem as abas de período, busca `/api/top?range=...` (recarregando ao trocar de aba) e exibe os rankings, com estados de carregamento e erro. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
-- **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado.
+- **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado. O `rankAlbums(tracks, options)` é uma função pura que calcula o top de álbuns (veja [Como o top de álbuns é calculado](#como-o-top-de-álbuns-é-calculado)).
 - **`.claude/commands/`**: comandos personalizados do Claude Code. O `/commit` atualiza a documentação e faz o commit das mudanças.
-- **`shared/types/`**: tipos compartilhados entre app e servidor. O `auth.d.ts` estende o módulo `#auth-utils` para tipar `user` (dados públicos, visíveis no cliente) e `secure` (tokens, disponíveis só no servidor).
+- **`shared/types/`**: tipos compartilhados entre app e servidor. O `auth.d.ts` estende o módulo `#auth-utils` para tipar `user` (dados públicos, visíveis no cliente) e `secure` (tokens, disponíveis só no servidor). O `top.ts` define os tipos da resposta de `/api/top`, usados pela rota e pelo componente (auto-importados pelo Nuxt).
 
 ## Rotas
 
@@ -129,7 +133,7 @@ Em caso de erro, o erro é registrado no console do servidor e o usuário é red
 
 ### `GET /api/top`
 
-Retorna os 10 artistas e as 10 músicas mais ouvidas do usuário logado. Exige sessão e responde `401` sem login.
+Retorna os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos do usuário logado. Exige sessão e responde `401` sem login.
 
 Query params:
 
@@ -157,9 +161,29 @@ Exemplo: `GET /api/top?range=medium_term`
       "image": "https://i.scdn.co/image/...",
       "url": "https://open.spotify.com/track/..."
     }
+  ],
+  "albums": [
+    {
+      "name": "Nome do álbum",
+      "artists": "Artista 1, Artista 2",
+      "image": "https://i.scdn.co/image/...",
+      "url": "https://open.spotify.com/album/...",
+      "trackCount": 3
+    }
   ]
 }
 ```
+
+#### Como o top de álbuns é calculado
+
+O Spotify não tem um endpoint de top álbuns, então a rota busca as 50 músicas mais ouvidas do período (o máximo permitido) e agrupa por `album.id`:
+
+- Cada música vale pontos pela posição: com 50 músicas, a 1ª vale 50, a 2ª vale 49 e assim por diante. A pontuação do álbum é a soma das suas músicas.
+- Empates são decididos pelo número de músicas do álbum e, depois, pela melhor posição.
+- Álbuns com menos de `MIN_TRACKS_PER_ALBUM` músicas (padrão `2`, em [server/utils/albums.ts](server/utils/albums.ts)) só entram para completar a lista quando não há álbuns suficientes. Isso evita que singles dominem o ranking. Use `1` para não filtrar.
+- `trackCount` é quantas músicas do álbum estão entre as 50 mais ouvidas.
+
+As 10 primeiras dessas 50 músicas formam a lista `tracks`, então a rota faz só duas chamadas ao Spotify.
 
 ### Rotas do nuxt-auth-utils
 
