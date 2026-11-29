@@ -5,7 +5,7 @@ const PREVIEW_MAX_SIZE = 302;
 const steps = [
   {
     title: "Entre com o Spotify",
-    text: "Login pelo próprio Spotify. O Soundprint só lê a lista do que você mais ouviu.",
+    text: "Login pelo próprio Spotify. O Hotten só lê a lista do que você mais ouviu.",
   },
   {
     title: "Veja sua retrospectiva",

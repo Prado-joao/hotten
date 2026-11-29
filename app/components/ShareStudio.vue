@@ -18,9 +18,9 @@ const exporter = useCardExport({
   width: () => size.value.width,
   height: () => size.value.height,
   fileName: () =>
-    `soundprint-${period.value.label.replace(/\s+/g, "-")}-${size.value.slug}.png`,
+    `hotten-${period.value.label.replace(/\s+/g, "-")}-${size.value.slug}.png`,
   key: () => `${range.value}|${format.value}|${data.value?.fetchedAt}`,
-  shareTitle: "Minha retrospectiva no Soundprint",
+  shareTitle: "Minha retrospectiva no Hotten",
 });
 </script>
 

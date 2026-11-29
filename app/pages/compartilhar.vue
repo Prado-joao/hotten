@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ middleware: "auth" });
-useHead({ title: "Compartilhar · Soundprint" });
+useHead({ title: "Compartilhar · Hotten" });
 </script>
 
 <template>

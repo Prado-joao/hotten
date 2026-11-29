@@ -1,4 +1,4 @@
-# Soundprint
+# Hotten
 
 Retrospectiva musical do mês com login via Spotify (Nuxt 4, Nitro, Tailwind, nuxt-auth-utils, pnpm). Veja o [README.md](README.md) para a visão geral, a estrutura e as rotas.
 
@@ -12,6 +12,7 @@ Retrospectiva musical do mês com login via Spotify (Nuxt 4, Nitro, Tailwind, nu
   - Nova pasta ou arquivo estrutural: seção "Estrutura de pastas"
 - A documentação é escrita em português.
 - Rode `pnpm typecheck` depois de mudanças em código e confirme que não há erros.
+- **Fonte da marca:** use a classe `font-brand` (logo, rodapé dos cards) e, em código, `BRAND_FONT`/`BRAND_FONT_STACK` de `app/utils/brand-font.ts`. Não escreva o nome da fonte em outro lugar nem combine `font-brand` com `font-bold`. Para trocar a fonte, mude só o `BRAND_FONT`.
 - Use `pnpm` (não npm/yarn). O servidor de dev roda em `http://127.0.0.1:3004`.
 
 ## Convenção de nomes

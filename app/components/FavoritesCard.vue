@@ -167,12 +167,9 @@ const c = computed(() =>
     </p>
 
     <footer class="flex items-center justify-between">
-      <span
-        class="flex items-center gap-[12px] font-extrabold tracking-tight"
-        :class="c.brand"
-      >
+      <span class="flex items-center gap-[12px] font-brand" :class="c.brand">
         <span class="inline-block h-[0.6em] w-[0.6em] rounded-full bg-green-500" />
-        Soundprint
+        Hotten
       </span>
       <span class="text-zinc-500" :class="c.footer">Monte o seu</span>
     </footer>
