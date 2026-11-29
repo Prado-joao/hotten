@@ -39,14 +39,14 @@ const updatedLabel = computed(() => {
       class="mb-8 flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left"
     >
       <div>
-        <h1 class="text-3xl font-extrabold sm:text-4xl">Sua retrospectiva</h1>
+        <h1 class="text-3xl font-bold sm:text-4xl">Sua retrospectiva</h1>
         <p v-if="user" class="mt-1 text-zinc-400">
           Olá, {{ user.name }}! Estes são os seus mais ouvidos.
         </p>
       </div>
       <NuxtLink
         :to="shareLink"
-        class="shrink-0 rounded-full bg-green-500 px-5 py-2.5 font-semibold text-black hover:bg-green-400"
+        class="hotten-button hotten-button--primary shrink-0 px-5 py-2.5"
       >
         Compartilhar card
       </NuxtLink>
@@ -74,7 +74,7 @@ const updatedLabel = computed(() => {
         >
           {{ refreshing ? "Atualizando..." : "Atualizar" }}
         </button>
-        <span v-if="refreshError" class="text-red-400">
+        <span v-if="refreshError" class="hotten-error">
           Não foi possível atualizar.
         </span>
       </template>
@@ -86,7 +86,7 @@ const updatedLabel = computed(() => {
     >
       Carregando sua retrospectiva...
     </p>
-    <p v-else-if="!data" class="text-center text-red-400">
+    <p v-else-if="!data" class="hotten-error text-center">
       Não foi possível carregar seus dados.
     </p>
 

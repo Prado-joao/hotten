@@ -20,12 +20,17 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-/** Baixa a imagem pelo proxy do app (`/api/image`) e devolve como data URL. */
+/** Inlines imagens locais diretamente e imagens externas pelo proxy do app. */
 function toDataUrl(src: string): Promise<string> {
   const cached = dataUrlCache.get(src);
   if (cached) return cached;
 
-  const promise = fetch(`/api/image?url=${encodeURIComponent(src)}`)
+  const url = new URL(src, window.location.origin);
+  const requestUrl =
+    url.origin === window.location.origin
+      ? url.href
+      : `/api/image?url=${encodeURIComponent(src)}`;
+  const promise = fetch(requestUrl)
     .then((response) => {
       if (!response.ok) throw new Error(`Imagem indisponível: ${src}`);
       return response.blob();

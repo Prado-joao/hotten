@@ -1,0 +1,36 @@
+{
+  "name": "Hotten",
+  "short_name": "Hotten",
+  "description": "Os 10 sons mais quentes do seu mês.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07060B",
+  "theme_color": "#07060B",
+  "icons": [
+    {
+      "src": "/brand/hotten-icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/favicon-64.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/favicon-16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    }
+  ]
+}

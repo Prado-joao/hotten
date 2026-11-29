@@ -1,0 +1,409 @@
+/*
+ * Hotten — tokens e estilos compartilhados da identidade visual.
+ *
+ * Legenda da paleta:
+ * --hotten-bg: fundo principal da aplicação; mantém o conteúdo em alto contraste.
+ * --hotten-surface: cards, menus, dropdowns e outras superfícies elevadas.
+ * --hotten-border: contornos e divisores discretos entre superfícies.
+ * --hotten-text-primary: títulos e conteúdo principal de alto contraste.
+ * --hotten-text-secondary: subtítulos, descrições e legendas.
+ * --hotten-violet: destaque violeta associado ao período de 4 semanas.
+ * --hotten-magenta: destaque magenta associado ao período de 6 meses.
+ * --hotten-orange: destaque laranja associado ao período de 1 ano.
+ * --hotten-yellow-spark: brilho para pontos pequenos e detalhes; não usar em
+ *   grandes áreas nem em texto corrido.
+ * --hotten-gradient-primary: gradiente violeta-magenta-laranja para ações
+ *   primárias, item nº 1 e superfícies de destaque.
+ */
+
+:root {
+  color-scheme: dark;
+
+  --hotten-bg: #07060B;
+  --hotten-surface: #14111C;
+  --hotten-border: #2A2238;
+
+  --hotten-text-primary: #F5F0FF;
+  --hotten-text-secondary: #A89DBA;
+
+  --hotten-violet: #8600FF;
+  --hotten-magenta: #FF00FF;
+  --hotten-orange: #FF7100;
+  --hotten-yellow-spark: #EFFF00;
+  --hotten-gradient-primary:
+    linear-gradient(135deg, #8600FF 0%, #FF00FF 50%, #FF7100 100%);
+
+  --hotten-gradient-text-shadow: 0 1px 3px rgba(7, 6, 11, 0.75);
+
+  --hotten-font-heading: "Space Grotesk", sans-serif;
+  --hotten-font-body: "Inter", sans-serif;
+  /*
+   * O wordmark usa font-brand, derivada de BRAND_FONT. Não declarar a fonte da
+   * marca aqui evita duplicar sua única fonte de verdade.
+   */
+
+  --hotten-space-1: 4px;
+  --hotten-space-2: 8px;
+  --hotten-space-3: 12px;
+  --hotten-space-4: 16px;
+  --hotten-space-6: 24px;
+  --hotten-space-8: 32px;
+  --hotten-space-12: 48px;
+  --hotten-space-16: 64px;
+
+  --hotten-radius-list: 8px;
+  --hotten-radius-card: 16px;
+  --hotten-radius-full: 9999px;
+}
+
+html {
+  background: var(--hotten-bg);
+  color: var(--hotten-text-primary);
+  font-family: var(--hotten-font-body);
+  font-size: 16px;
+}
+
+body {
+  min-width: 320px;
+  background: var(--hotten-bg);
+  color: var(--hotten-text-primary);
+  font-family: var(--hotten-font-body);
+  font-size: 15px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--hotten-text-primary);
+  font-family: var(--hotten-font-heading);
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.08;
+}
+
+h2 {
+  font-size: clamp(28px, 3vw, 32px);
+  line-height: 1.2;
+}
+
+small,
+.hotten-caption {
+  color: var(--hotten-text-secondary);
+  font-size: 13px;
+}
+
+.text-xs {
+  font-size: 13px;
+}
+
+.hotten-gradient-text-dark {
+  color: var(--hotten-bg);
+  font-weight: 700;
+}
+
+.hotten-gradient-text-light {
+  color: var(--hotten-text-primary);
+  text-shadow: var(--hotten-gradient-text-shadow);
+}
+
+.hotten-bg {
+  background-color: var(--hotten-bg);
+}
+
+.hotten-surface {
+  border: 1px solid var(--hotten-border);
+  border-radius: var(--hotten-radius-card);
+  background-color: var(--hotten-surface);
+  color: var(--hotten-text-primary);
+}
+
+.hotten-list-item {
+  border-radius: var(--hotten-radius-list);
+}
+
+.hotten-border {
+  border-color: var(--hotten-border);
+}
+
+.hotten-text-primary {
+  color: var(--hotten-text-primary);
+}
+
+.hotten-text-secondary {
+  color: var(--hotten-text-secondary);
+}
+
+.hotten-text-violet {
+  color: var(--hotten-violet);
+}
+
+.hotten-text-magenta {
+  color: var(--hotten-magenta);
+}
+
+.hotten-text-orange {
+  color: var(--hotten-orange);
+}
+
+.hotten-gradient {
+  background: var(--hotten-gradient-primary);
+}
+
+.hotten-button {
+  border-radius: var(--hotten-radius-full);
+  font-family: var(--hotten-font-body);
+  font-weight: 700;
+  transition:
+    filter 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.hotten-button--primary {
+  border: 1px solid transparent;
+  background: var(--hotten-gradient-primary);
+  color: var(--hotten-bg);
+}
+
+.hotten-button--primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.hotten-gradient-word {
+  background: var(--hotten-gradient-primary);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.hotten-step-number {
+  background: var(--hotten-gradient-primary);
+  color: var(--hotten-bg);
+}
+
+.hotten-navbar {
+  border-color: color-mix(in srgb, var(--hotten-border) 80%, transparent);
+  background-color: color-mix(in srgb, var(--hotten-bg) 78%, transparent);
+}
+
+.hotten-demo-banner {
+  border-color: color-mix(in srgb, var(--hotten-violet) 35%, transparent);
+  background-color: color-mix(in srgb, var(--hotten-violet) 12%, transparent);
+  color: var(--hotten-text-secondary);
+}
+
+.hotten-pill {
+  border-color: color-mix(in srgb, var(--hotten-violet) 35%, transparent);
+  background-color: color-mix(in srgb, var(--hotten-violet) 12%, transparent);
+  color: var(--hotten-text-primary);
+}
+
+.hotten-glow-fade {
+  background: linear-gradient(to bottom, transparent, var(--hotten-bg));
+}
+
+.hotten-button--secondary {
+  border: 1px solid var(--hotten-border);
+  background: var(--hotten-surface);
+  color: var(--hotten-text-primary);
+}
+
+.hotten-button--secondary:hover:not(:disabled) {
+  border-color: var(--hotten-violet);
+  background-color: var(--hotten-border);
+}
+
+.hotten-button--text {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--hotten-text-secondary);
+}
+
+.hotten-button--text:hover:not(:disabled) {
+  color: var(--hotten-text-primary);
+}
+
+.hotten-button:focus-visible,
+.hotten-tab:focus-visible {
+  outline: 2px solid var(--hotten-violet);
+  outline-offset: 3px;
+}
+
+.hotten-button:disabled,
+.hotten-button[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: saturate(0.5);
+  opacity: 0.5;
+}
+
+.hotten-tabs {
+  display: flex;
+  gap: var(--hotten-space-2);
+  border-radius: var(--hotten-radius-full);
+  background: var(--hotten-surface);
+  padding: var(--hotten-space-1);
+}
+
+.hotten-tab {
+  border: 1px solid transparent;
+  border-radius: var(--hotten-radius-full);
+  background: transparent;
+  color: var(--hotten-text-secondary);
+  cursor: pointer;
+  padding: var(--hotten-space-2) var(--hotten-space-4);
+}
+
+.hotten-tab[aria-selected="true"] {
+  background: var(--hotten-gradient-primary);
+  color: var(--hotten-bg);
+  font-weight: 700;
+}
+
+.hotten-tab:hover:not([aria-selected="true"]):not(:disabled) {
+  background: var(--hotten-border);
+  color: var(--hotten-text-primary);
+}
+
+.hotten-tab--violet[aria-selected="true"] {
+  background: var(--hotten-violet);
+}
+
+.hotten-tab--magenta[aria-selected="true"] {
+  background: var(--hotten-magenta);
+}
+
+.hotten-tab--orange[aria-selected="true"] {
+  background: var(--hotten-orange);
+}
+
+.hotten-tab:disabled,
+.hotten-tab[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.hotten-card {
+  border: 1px solid var(--hotten-border);
+  border-radius: var(--hotten-radius-card);
+  background: var(--hotten-surface);
+  color: var(--hotten-text-primary);
+}
+
+.hotten-card--featured {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--hotten-surface), var(--hotten-surface)) padding-box,
+    var(--hotten-gradient-primary) border-box;
+}
+
+.hotten-rank-first {
+  align-items: center;
+  background: var(--hotten-gradient-primary);
+  color: var(--hotten-bg);
+  display: inline-flex;
+  font-family: var(--hotten-font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  justify-content: center;
+}
+
+.hotten-input {
+  border-radius: var(--hotten-radius-list);
+  background: var(--hotten-surface);
+  color: var(--hotten-text-primary);
+  outline: 1px solid var(--hotten-border);
+}
+
+.hotten-input.rounded-xl {
+  border-radius: var(--hotten-radius-list);
+}
+
+.hotten-input::placeholder {
+  color: var(--hotten-text-secondary);
+}
+
+.hotten-input:focus {
+  outline: 2px solid var(--hotten-violet);
+  outline-offset: 1px;
+}
+
+.hotten-error {
+  color: var(--hotten-magenta);
+}
+
+/*
+ * Tailwind neutros existentes apontam para os tokens acima. Isso mantém os
+ * componentes legíveis enquanto a paleta real fica centralizada neste arquivo.
+ */
+.text-zinc-200,
+.text-zinc-300 {
+  color: var(--hotten-text-primary);
+}
+
+.text-zinc-400 {
+  color: var(--hotten-text-secondary);
+}
+
+.text-zinc-500,
+.text-zinc-600 {
+  color: color-mix(in srgb, var(--hotten-text-secondary) 70%, transparent);
+}
+
+.bg-zinc-950 {
+  background-color: var(--hotten-bg);
+}
+
+.bg-zinc-900 {
+  background-color: var(--hotten-surface);
+}
+
+.bg-zinc-800 {
+  background-color: var(--hotten-border);
+}
+
+.border-zinc-800,
+.border-zinc-700,
+.border-zinc-600,
+.ring-zinc-800 {
+  border-color: var(--hotten-border);
+}
+
+.hover\:bg-zinc-900:hover,
+.hover\:bg-zinc-800:hover,
+.hover\:bg-zinc-700:hover {
+  background-color: var(--hotten-border);
+}
+
+.hover\:border-zinc-500:hover {
+  border-color: var(--hotten-violet);
+}
+
+.hover\:text-white:hover {
+  color: var(--hotten-text-primary);
+}
+
+.placeholder\:text-zinc-500::placeholder {
+  color: color-mix(in srgb, var(--hotten-text-secondary) 70%, transparent);
+}
+
+.rounded-xl {
+  border-radius: var(--hotten-radius-card);
+}
+
+.rounded-md {
+  border-radius: var(--hotten-radius-list);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

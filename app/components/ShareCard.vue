@@ -7,6 +7,7 @@ const props = defineProps<{
   top: TopPeriod;
   /** Período por extenso, ex.: "Últimas 4 semanas" */
   periodTitle: string;
+  period: TopRange;
   format: ShareFormat;
 }>();
 
@@ -16,6 +17,14 @@ const size = computed(
 const artists = computed(() => props.top.artists.slice(0, 5));
 const tracks = computed(() => props.top.tracks.slice(0, 5));
 const album = computed(() => props.top.albums[0]);
+const periodAccent = computed(
+  () =>
+    ({
+      short_term: "hotten-text-violet",
+      medium_term: "hotten-text-magenta",
+      long_term: "hotten-text-orange",
+    })[props.period],
+);
 
 // Imagens que não carregarem (ex.: avatar fora do CDN do Spotify) dão lugar a
 // um bloco cinza, para não aparecer ícone de imagem quebrada no card.
@@ -82,7 +91,7 @@ const c = computed(() =>
       width: `${size.width}px`,
       height: `${size.height}px`,
       background:
-        'radial-gradient(circle at 15% 0%, rgba(34, 197, 94, 0.28), transparent 55%), radial-gradient(circle at 100% 100%, rgba(34, 197, 94, 0.12), transparent 45%), #09090b',
+        'radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--hotten-violet) 24%, transparent), transparent 55%), radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--hotten-magenta) 12%, transparent), transparent 45%), var(--hotten-bg)',
     }"
   >
     <!-- Usuário e período -->
@@ -92,13 +101,13 @@ const c = computed(() =>
         :src="userAvatar"
         crossorigin="anonymous"
         alt=""
-        class="shrink-0 rounded-full bg-zinc-800 object-cover ring-4 ring-green-500"
+        class="shrink-0 rounded-full bg-zinc-800 object-cover ring-4 ring-[var(--hotten-violet)]"
         :class="c.avatar"
         @error="onError(userAvatar)"
       />
       <div
         v-else
-        class="flex shrink-0 items-center justify-center rounded-full bg-zinc-800 font-bold text-green-400 ring-4 ring-green-500"
+        class="flex shrink-0 items-center justify-center rounded-full bg-zinc-800 font-bold hotten-text-violet ring-4 ring-[var(--hotten-violet)]"
         :class="[c.avatar, c.name]"
       >
         {{ userName.charAt(0).toUpperCase() }}
@@ -107,7 +116,7 @@ const c = computed(() =>
         <p class="truncate font-extrabold" :class="c.name">{{ userName }}</p>
         <p class="mt-[8px] text-zinc-400" :class="c.subtitle">
           Minha retrospectiva ·
-          <span class="font-semibold text-green-400">{{ periodTitle }}</span>
+          <span class="font-semibold" :class="periodAccent">{{ periodTitle }}</span>
         </p>
       </div>
     </div>
@@ -116,7 +125,7 @@ const c = computed(() =>
     <div :class="c.lists">
       <section class="min-w-0">
         <h2
-          class="font-bold uppercase tracking-widest text-green-400"
+          class="font-bold uppercase tracking-widest hotten-text-violet"
           :class="c.sectionTitle"
         >
           Top artistas
@@ -128,7 +137,7 @@ const c = computed(() =>
             class="flex items-center"
             :class="c.row"
           >
-            <span class="shrink-0 text-right font-extrabold text-green-400" :class="c.rank">
+            <span class="shrink-0 text-right font-extrabold hotten-text-violet" :class="c.rank">
               {{ i + 1 }}
             </span>
             <img
@@ -150,7 +159,7 @@ const c = computed(() =>
 
       <section class="min-w-0">
         <h2
-          class="font-bold uppercase tracking-widest text-green-400"
+          class="font-bold uppercase tracking-widest hotten-text-violet"
           :class="c.sectionTitle"
         >
           Top músicas
@@ -162,7 +171,7 @@ const c = computed(() =>
             class="flex items-center"
             :class="c.row"
           >
-            <span class="shrink-0 text-right font-extrabold text-green-400" :class="c.rank">
+            <span class="shrink-0 text-right font-extrabold hotten-text-violet" :class="c.rank">
               {{ i + 1 }}
             </span>
             <img
@@ -189,7 +198,7 @@ const c = computed(() =>
     <!-- Álbum nº 1 -->
     <section v-if="album" class="min-w-0">
       <h2
-        class="font-bold uppercase tracking-widest text-green-400"
+        class="font-bold uppercase tracking-widest hotten-text-violet"
         :class="c.sectionTitle"
       >
         Álbum nº 1
@@ -221,7 +230,7 @@ const c = computed(() =>
     <!-- Marca -->
     <footer class="flex items-center justify-between">
       <span class="flex items-center gap-[12px] font-brand" :class="c.brand">
-        <span class="inline-block h-[0.6em] w-[0.6em] rounded-full bg-green-500" />
+        <img src="/brand/hotten-icon.svg" alt="" class="h-[0.8em] w-[0.8em]" />
         Hotten
       </span>
       <span class="text-zinc-500" :class="c.footer">{{ periodTitle }}</span>

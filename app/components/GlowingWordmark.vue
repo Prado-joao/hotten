@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="glowing-wordmark relative w-full overflow-hidden"
-    :style="{ backgroundColor: '#07060B' }"
+    :style="{ backgroundColor: 'var(--hotten-bg)' }"
   >
     <!-- Texto para leitores de tela e buscadores; na tela, quem desenha é o canvas -->
     <p class="sr-only">{{ text }}</p>
@@ -86,7 +86,7 @@ onBeforeUnmount(() => {
 
     <!-- Funde a borda inferior com o fundo da página -->
     <div
-      class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-zinc-950"
+      class="hotten-glow-fade pointer-events-none absolute inset-x-0 bottom-0 h-24"
     />
   </div>
 </template>

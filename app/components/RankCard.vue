@@ -19,7 +19,10 @@ defineProps<{
     rel="noopener"
     class="flex h-20 items-center gap-4 overflow-hidden rounded-xl bg-zinc-900 px-3 hover:bg-zinc-800"
   >
-    <span class="w-6 shrink-0 text-right font-bold text-green-400">
+    <span
+      class="w-6 shrink-0 text-right font-bold"
+      :class="rank === 1 ? 'hotten-rank-first rounded-full' : 'hotten-text-violet'"
+    >
       {{ rank }}
     </span>
 

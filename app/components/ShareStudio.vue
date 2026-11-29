@@ -31,7 +31,8 @@ const exporter = useCardExport({
         :to="backLink"
         class="rounded-full bg-zinc-800 px-4 py-2 text-sm hover:bg-zinc-700"
       >
-        ← Voltar
+        <Icon name="lucide:arrow-left" class="mr-1 inline h-4 w-4" aria-hidden="true" />
+        Voltar
       </NuxtLink>
       <h1 class="text-2xl font-bold">Compartilhar</h1>
       <span class="w-20" aria-hidden="true" />
@@ -40,7 +41,7 @@ const exporter = useCardExport({
     <p v-if="!data && status === 'pending'" class="text-center text-zinc-400">
       Carregando sua retrospectiva...
     </p>
-    <p v-else-if="!top || !user" class="text-center text-red-400">
+    <p v-else-if="!top || !user" class="hotten-error text-center">
       Não foi possível carregar seus dados.
     </p>
 
@@ -54,6 +55,7 @@ const exporter = useCardExport({
           :user-avatar="user.avatar"
           :top="top"
           :period-title="period.title"
+          :period="range"
           :format="format"
         />
       </CardPreview>

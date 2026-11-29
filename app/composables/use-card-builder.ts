@@ -4,7 +4,7 @@ import type { ShareFormat } from "~/utils/share-formats";
 export const CARD_BUILDER_MAX_ITEMS = 10;
 
 const STORAGE_KEY = "hotten:card-builder:v1";
-/** Chave do nome anterior do projeto (SoundPrint), migrada na primeira carga. */
+/** Chave anterior, mantida para migrar cards já salvos no navegador. */
 const LEGACY_STORAGE_KEY = "soundprint:card-builder:v1";
 
 interface StoredCard {
