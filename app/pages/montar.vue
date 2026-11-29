@@ -106,7 +106,7 @@ const exporter = useCardExport({
 <template>
   <section class="mx-auto w-full max-w-6xl px-4 py-8">
     <header class="mb-8">
-      <h1 class="text-3xl font-extrabold sm:text-4xl">Monte seu card</h1>
+      <h1 class="text-3xl font-bold sm:text-4xl">Monte seu card</h1>
       <p class="mt-1 text-zinc-400">
         Escolha o tipo, busque e organize seus {{ max }} favoritos. O nº 1 fica em
         destaque.
@@ -149,7 +149,7 @@ const exporter = useCardExport({
             type="text"
             maxlength="80"
             :placeholder="defaultTitle"
-            class="rounded-xl bg-zinc-900 px-4 py-3 outline-none ring-1 ring-zinc-800 placeholder:text-zinc-500 focus:ring-green-500"
+            class="hotten-input rounded-xl px-4 py-3"
           />
         </label>
 
@@ -187,7 +187,7 @@ const exporter = useCardExport({
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-bold">Sua lista</h2>
             <div class="flex items-center gap-3 text-sm">
-              <span :class="isFull ? 'text-green-400' : 'text-zinc-400'">
+              <span :class="isFull ? 'hotten-text-violet' : 'text-zinc-400'">
                 {{ count }}/{{ max }}
               </span>
               <button
@@ -200,7 +200,7 @@ const exporter = useCardExport({
               </button>
             </div>
           </div>
-          <p v-if="isFull" role="status" class="-mt-1 text-sm text-green-400">
+          <p v-if="isFull" role="status" class="-mt-1 text-sm hotten-text-violet">
             Lista cheia — remova um item para adicionar outro.
           </p>
 
@@ -214,7 +214,7 @@ const exporter = useCardExport({
               :key="item.id"
               class="flex items-center gap-3 rounded-xl bg-zinc-900 p-2"
             >
-              <span class="w-6 shrink-0 text-right font-bold text-green-400">
+              <span class="w-6 shrink-0 text-right font-bold hotten-text-violet">
                 {{ i + 1 }}
               </span>
               <img
@@ -235,29 +235,29 @@ const exporter = useCardExport({
               <div class="flex shrink-0 gap-1">
                 <button
                   type="button"
-                  class="h-8 w-8 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent"
+                  class="flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent"
                   :disabled="i === 0"
                   :aria-label="`Subir ${item.name}`"
                   @click="builder.moveUp(i)"
                 >
-                  ↑
+                  <Icon name="lucide:arrow-up" class="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  class="h-8 w-8 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent"
+                  class="flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent"
                   :disabled="i === count - 1"
                   :aria-label="`Descer ${item.name}`"
                   @click="builder.moveDown(i)"
                 >
-                  ↓
+                  <Icon name="lucide:arrow-down" class="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  class="h-8 w-8 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-red-400"
+                  class="flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-800 hotten-error"
                   :aria-label="`Remover ${item.name}`"
                   @click="builder.remove(item.id)"
                 >
-                  ✕
+                  <Icon name="lucide:x" class="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </li>

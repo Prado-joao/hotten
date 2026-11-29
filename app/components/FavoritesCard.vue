@@ -72,7 +72,7 @@ const c = computed(() =>
       width: `${size.width}px`,
       height: `${size.height}px`,
       background:
-        'radial-gradient(circle at 15% 0%, rgba(34, 197, 94, 0.28), transparent 55%), radial-gradient(circle at 100% 100%, rgba(34, 197, 94, 0.12), transparent 45%), #09090b',
+        'radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--hotten-violet) 24%, transparent), transparent 55%), radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--hotten-magenta) 12%, transparent), transparent 45%), var(--hotten-bg)',
     }"
   >
     <h2 class="line-clamp-2 font-extrabold tracking-tight" :class="c.title">
@@ -87,18 +87,18 @@ const c = computed(() =>
           :src="first.image"
           crossorigin="anonymous"
           alt=""
-          class="shrink-0 bg-zinc-800 object-cover shadow-2xl ring-4 ring-green-500"
+          class="shrink-0 bg-zinc-800 object-cover shadow-2xl ring-4 ring-[var(--hotten-violet)]"
           :class="[c.highlightImage, round ? 'rounded-full' : 'rounded-2xl']"
           @error="onError(first.image)"
         />
         <div
           v-else
-          class="shrink-0 bg-zinc-800 ring-4 ring-green-500"
+          class="shrink-0 bg-zinc-800 ring-4 ring-[var(--hotten-violet)]"
           :class="[c.highlightImage, round ? 'rounded-full' : 'rounded-2xl']"
         />
         <div class="min-w-0">
           <p
-            class="font-bold uppercase tracking-widest text-green-400"
+            class="font-bold uppercase tracking-widest hotten-text-violet"
             :class="c.highlightLabel"
           >
             Nº 1
@@ -125,7 +125,7 @@ const c = computed(() =>
           :class="c.row"
         >
           <span
-            class="shrink-0 text-right font-extrabold text-green-400"
+            class="shrink-0 text-right font-extrabold hotten-text-violet"
             :class="c.rank"
           >
             {{ i + 2 }}
@@ -168,7 +168,7 @@ const c = computed(() =>
 
     <footer class="flex items-center justify-between">
       <span class="flex items-center gap-[12px] font-brand" :class="c.brand">
-        <span class="inline-block h-[0.6em] w-[0.6em] rounded-full bg-green-500" />
+        <img src="/brand/hotten-icon.svg" alt="" class="h-[0.8em] w-[0.8em]" />
         Hotten
       </span>
       <span class="text-zinc-500" :class="c.footer">Monte o seu</span>

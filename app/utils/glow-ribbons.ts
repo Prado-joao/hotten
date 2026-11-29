@@ -70,26 +70,57 @@ interface Pulse {
   strength: number;
 }
 
-const BACKGROUND = "#07060B";
-const VIOLET_DARK: Rgb = [0x55, 0x00, 0xff];
-const VIOLET: Rgb = [0x86, 0x00, 0xff];
-const MAGENTA: Rgb = [0xff, 0x00, 0xff];
-const ORANGE: Rgb = [0xff, 0x71, 0x00];
-const YELLOW: Rgb = [0xef, 0xff, 0x00];
-const LILAC: Rgb = [0xe8, 0xdc, 0xff];
+interface HottenPalette {
+  background: string;
+  violet: Rgb;
+  magenta: Rgb;
+  orange: Rgb;
+  yellowSpark: Rgb;
+  textPrimary: Rgb;
+  layers: readonly Layer[];
+}
 
-/**
- * Camadas somadas com "lighter", de fora para dentro. Cada anel cobre a borda
- * interna do anterior, para as cores se fundirem; o núcleo laranja é cheio e
- * recebe o amarelo só no centro mais quente.
- */
-const LAYERS: readonly Layer[] = [
-  { color: VIOLET_DARK, width: 1, inner: 0.62, alpha: 0.5, fadeEnd: 1 },
-  { color: VIOLET, width: 0.76, inner: 0.4, alpha: 0.45, fadeEnd: 0.9 },
-  { color: MAGENTA, width: 0.54, inner: 0.2, alpha: 0.42, fadeEnd: 0.72 },
-  { color: ORANGE, width: 0.36, inner: 0, alpha: 0.9, fadeEnd: 0.58 },
-  { color: YELLOW, width: 0.11, inner: 0, alpha: 0.55, fadeEnd: 0.26 },
-];
+function readHottenPalette(): HottenPalette {
+  const styles = getComputedStyle(document.documentElement);
+  const readColor = (token: string): Rgb => {
+    const value = styles.getPropertyValue(token).trim();
+    const match = /^#([\da-f]{6})$/i.exec(value);
+    if (!match?.[1]) throw new Error(`Token de cor inválido: ${token}`);
+    return [
+      Number.parseInt(match[1].slice(0, 2), 16),
+      Number.parseInt(match[1].slice(2, 4), 16),
+      Number.parseInt(match[1].slice(4, 6), 16),
+    ];
+  };
+
+  const background = readColor("--hotten-bg");
+  const violet = readColor("--hotten-violet");
+  const magenta = readColor("--hotten-magenta");
+  const orange = readColor("--hotten-orange");
+  const yellowSpark = readColor("--hotten-yellow-spark");
+  const textPrimary = readColor("--hotten-text-primary");
+  const violetShade: Rgb = [
+    Math.round(background[0] * 0.35 + violet[0] * 0.65),
+    Math.round(background[1] * 0.35 + violet[1] * 0.65),
+    Math.round(background[2] * 0.35 + violet[2] * 0.65),
+  ];
+
+  return {
+    background: styles.getPropertyValue("--hotten-bg").trim(),
+    violet,
+    magenta,
+    orange,
+    yellowSpark,
+    textPrimary,
+    layers: [
+      { color: violetShade, width: 1, inner: 0.62, alpha: 0.5, fadeEnd: 1 },
+      { color: violet, width: 0.76, inner: 0.4, alpha: 0.45, fadeEnd: 0.9 },
+      { color: magenta, width: 0.54, inner: 0.2, alpha: 0.42, fadeEnd: 0.72 },
+      { color: orange, width: 0.36, inner: 0, alpha: 0.9, fadeEnd: 0.58 },
+      { color: yellowSpark, width: 0.11, inner: 0, alpha: 0.55, fadeEnd: 0.26 },
+    ],
+  };
+}
 
 const MAX_DPR = 2;
 /** O buffer das faixas tem 1/3 da resolução em px CSS. */
@@ -208,6 +239,7 @@ export function createGlowRibbons(
   initial: GlowRibbonsOptions,
 ): GlowRibbons {
   const options = { ...initial };
+  const palette = readHottenPalette();
   const ctx = create2d(canvas);
   const buffer = document.createElement("canvas");
   const bctx = create2d(buffer);
@@ -313,7 +345,7 @@ export function createGlowRibbons(
   function buildLayerGradients() {
     const top = yAt(0);
     const bottom = yAt(1);
-    layerGradients = LAYERS.map((layer) => {
+    layerGradients = palette.layers.map((layer) => {
       const gradient = bctx.createLinearGradient(0, top, 0, bottom);
       const alpha = layer.alpha * options.intensity;
       gradient.addColorStop(0, rgba(layer.color, alpha));
@@ -419,11 +451,11 @@ export function createGlowRibbons(
     const strength =
       power * options.intensity * Math.pow(clamp(1 - head, 0, 1), 1.3);
     const gradient = bctx.createLinearGradient(0, yAt(tail), 0, yAt(end));
-    gradient.addColorStop(0, rgba(MAGENTA, 0));
-    gradient.addColorStop(0.7, rgba(MAGENTA, strength * 0.45));
-    gradient.addColorStop(0.82, rgba(ORANGE, strength * 0.9));
-    gradient.addColorStop(0.88, rgba(YELLOW, strength * 0.5));
-    gradient.addColorStop(1, rgba(ORANGE, 0));
+    gradient.addColorStop(0, rgba(palette.magenta, 0));
+    gradient.addColorStop(0.7, rgba(palette.magenta, strength * 0.45));
+    gradient.addColorStop(0.82, rgba(palette.orange, strength * 0.9));
+    gradient.addColorStop(0.88, rgba(palette.yellowSpark, strength * 0.5));
+    gradient.addColorStop(1, rgba(palette.orange, 0));
     fillRibbon(from, to, 0.55, 0, gradient);
   }
 
@@ -443,7 +475,7 @@ export function createGlowRibbons(
         reveal >= 1 ? SEGMENTS : Math.max(1, Math.ceil(reveal * SEGMENTS));
 
       sampleRibbon(ribbon);
-      LAYERS.forEach((layer, i) => {
+      palette.layers.forEach((layer, i) => {
         const gradient = layerGradients[i];
         if (gradient) fillRibbon(0, to, layer.width, layer.inner, gradient);
       });
@@ -468,13 +500,13 @@ export function createGlowRibbons(
     ctx.font = font;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = rgba(palette.textPrimary, 1);
 
     // shadowBlur ignora a transformação do contexto: converte para px reais.
-    ctx.shadowColor = rgba(LILAC, 0.3 + 0.15 * breath);
+    ctx.shadowColor = rgba(palette.textPrimary, 0.3 + 0.15 * breath);
     ctx.shadowBlur = fontSize * (0.55 + 0.2 * breath) * dpr;
     ctx.fillText(options.text, textX, baselineY);
-    ctx.shadowColor = rgba(LILAC, 0.55 + 0.25 * breath);
+    ctx.shadowColor = rgba(palette.textPrimary, 0.55 + 0.25 * breath);
     ctx.shadowBlur = fontSize * (0.14 + 0.08 * breath) * dpr;
     ctx.fillText(options.text, textX, baselineY);
     ctx.shadowColor = "transparent";
@@ -487,7 +519,7 @@ export function createGlowRibbons(
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
-    ctx.fillStyle = BACKGROUND;
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
 
     // Brilho violeta difuso atrás da palavra.
@@ -495,8 +527,8 @@ export function createGlowRibbons(
       textX, baselineY, 0,
       textX, baselineY, Math.max(width, height) * 0.55,
     );
-    halo.addColorStop(0, rgba(VIOLET, 0.2 * options.intensity * textAlpha()));
-    halo.addColorStop(1, rgba(VIOLET, 0));
+    halo.addColorStop(0, rgba(palette.violet, 0.2 * options.intensity * textAlpha()));
+    halo.addColorStop(1, rgba(palette.violet, 0));
     ctx.fillStyle = halo;
     ctx.fillRect(0, 0, width, height);
 

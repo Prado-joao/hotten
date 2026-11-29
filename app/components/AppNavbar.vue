@@ -33,24 +33,36 @@ async function logout() {
 
 <template>
   <header
-    class="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/75 backdrop-blur-md"
+    class="hotten-navbar sticky top-0 z-50 border-b backdrop-blur-md"
   >
     <nav
       class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4"
     >
       <NuxtLink
         to="/"
-        class="flex items-center gap-2 font-brand text-xl"
+        class="flex items-center gap-2"
       >
-        <span class="h-3 w-3 rounded-full bg-green-500" aria-hidden="true" />
-        Hotten
+        <img
+          src="/brand/hotten-icon.svg"
+          alt=""
+          width="32"
+          height="32"
+          class="h-6 w-6 sm:h-8 sm:w-8"
+        />
+        <img
+          src="/brand/hotten-wordmark.svg"
+          alt="Hotten"
+          width="136"
+          height="32"
+          class="h-6 w-auto sm:h-8"
+        />
       </NuxtLink>
 
       <div class="flex items-center gap-3 sm:gap-5">
         <NuxtLink
           to="/montar"
           class="text-sm font-semibold text-zinc-300 hover:text-white"
-          active-class="text-green-400"
+          active-class="hotten-text-violet"
         >
           <span class="sm:hidden">Montar</span>
           <span class="hidden sm:inline">Monte seu card</span>
@@ -76,23 +88,16 @@ async function logout() {
             />
             <span
               v-else
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-800 font-bold text-green-400"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-800 font-bold hotten-text-violet"
             >
               {{ user.name.charAt(0).toUpperCase() }}
             </span>
-            <svg
+            <Icon
+              name="lucide:chevron-down"
               class="mr-1 h-4 w-4 text-zinc-400 transition-transform"
               :class="{ 'rotate-180': menuOpen }"
-              viewBox="0 0 20 20"
-              fill="currentColor"
               aria-hidden="true"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
-                clip-rule="evenodd"
-              />
-            </svg>
+            />
           </button>
 
           <div
@@ -134,7 +139,7 @@ async function logout() {
           />
           <a
             href="/auth/spotify"
-            class="rounded-full bg-green-500 px-4 py-2 text-sm font-semibold text-black hover:bg-green-400"
+            class="hotten-button hotten-button--primary px-4 py-2 text-sm"
           >
             Entrar<span class="hidden sm:inline"> com Spotify</span>
           </a>
@@ -145,10 +150,10 @@ async function logout() {
     <!-- Faixa do modo demonstração -->
     <div
       v-if="demo"
-      class="border-t border-green-500/30 bg-green-500/10 px-4 py-2 text-center text-xs text-green-300 sm:text-sm"
+      class="hotten-demo-banner border-t px-4 py-2 text-center text-xs sm:text-sm"
     >
       <span class="font-semibold">Modo demonstração</span>
-      <span class="text-green-300/80"> · dados de exemplo, fictícios.</span>
+      <span class="text-zinc-400"> · dados de exemplo, fictícios.</span>
       <NuxtLink
         to="/"
         class="ml-1 underline underline-offset-2 hover:text-white"

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="180" viewBox="0 0 900 180">
+  <rect width="900" height="180" fill="#07060B"/>
+  <image href="hotten-icon.svg" x="10" y="10" width="160" height="160"/>
+  <image href="hotten-wordmark.svg" x="215" y="15" width="640" height="150"/>
+</svg>

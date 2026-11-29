@@ -71,7 +71,7 @@ watch(query, () => {
   open.value = hasTerm.value;
 });
 
-/** Ligado só enquanto o foco volta ao campo pelo botão ✕ (não reabre). */
+/** Ligado só enquanto o foco volta ao campo pelo botão de fechar (não reabre). */
 let returningFocus = false;
 let focusScrollTimer: ReturnType<typeof setTimeout> | undefined;
 /** Quando a pessoa tocou no campo ou no rótulo, ou apertou Tab. */
@@ -111,7 +111,7 @@ function close() {
   active.value = -1;
 }
 
-/** Botão ✕: fecha e devolve o foco ao campo, sem reabrir. */
+/** Botão de fechar: fecha e devolve o foco ao campo, sem reabrir. */
 function closeAndFocus() {
   close();
   returningFocus = true;
@@ -299,7 +299,7 @@ onBeforeUnmount(() => {
       :aria-controls="listboxId"
       :aria-activedescendant="open && active >= 0 ? optionId(active) : undefined"
       :placeholder="placeholder"
-      class="w-full scroll-mt-20 rounded-xl bg-zinc-900 px-4 py-3 outline-none ring-1 ring-zinc-800 placeholder:text-zinc-500 focus:ring-green-500"
+      class="hotten-input w-full scroll-mt-20 px-4 py-3"
       @focus="onFocus"
       @keydown="onKeydown"
     />
@@ -315,7 +315,7 @@ onBeforeUnmount(() => {
       >
         <p class="text-xs text-zinc-400" role="status" aria-live="polite">
           <template v-if="searching">Buscando...</template>
-          <span v-else-if="error" class="text-red-400">{{ error }}</span>
+          <span v-else-if="error" class="hotten-error">{{ error }}</span>
           <template v-else-if="!results.length">Nenhum resultado.</template>
           <template v-else>
             {{ results.length }} resultados ·
@@ -328,7 +328,7 @@ onBeforeUnmount(() => {
           aria-label="Fechar resultados"
           @click="closeAndFocus"
         >
-          ✕
+          <Icon name="lucide:x" class="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
@@ -385,7 +385,7 @@ onBeforeUnmount(() => {
                 ? 'border border-zinc-600 text-zinc-200'
                 : full
                   ? 'text-zinc-500'
-                  : 'bg-green-500 text-black'
+                  : 'hotten-button hotten-button--primary'
             "
           >
             {{ statusOf(result) }}

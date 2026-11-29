@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-zinc-950 text-white">
+  <div class="hotten-bg min-h-screen text-[var(--hotten-text-primary)]">
     <AppNavbar />
     <main>
       <slot />

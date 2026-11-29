@@ -11,7 +11,7 @@ defineProps<{
   <div class="flex flex-col gap-3">
     <button
       type="button"
-      class="rounded-full bg-green-500 px-6 py-3 font-semibold text-black hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-60"
+      class="hotten-button hotten-button--primary px-6 py-3"
       :disabled="disabled || exporter.generating.value"
       @click="exporter.download"
     >
@@ -20,7 +20,7 @@ defineProps<{
     <button
       v-if="exporter.canNativeShare.value"
       type="button"
-      class="rounded-full bg-zinc-800 px-6 py-3 font-semibold hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60"
+      class="hotten-button hotten-button--secondary px-6 py-3 disabled:cursor-not-allowed disabled:opacity-60"
       :disabled="disabled || exporter.generating.value"
       @click="exporter.share"
     >

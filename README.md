@@ -2,7 +2,7 @@
 
 Retrospectiva musical feita a partir da sua conta do Spotify.
 
-> Anteriormente chamado SoundPrint.
+> Os 10 sons mais quentes do seu mês.
 
 ## Por que o Hotten existe
 
@@ -22,11 +22,21 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
 - [Nuxt 4](https://nuxt.com) + [Vue 3](https://vuejs.org): frontend e SSR
 - Node com [Nitro](https://nitro.build): servidor e rotas de API (embutido no Nuxt)
 - [Tailwind CSS](https://tailwindcss.com) via `@nuxtjs/tailwindcss`
+- [@nuxt/icon](https://nuxt.com/modules/icon) com `@iconify-json/lucide` para ícones Lucide locais
 - [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils): login OAuth com Spotify e sessão em cookie criptografado
 - [html-to-image](https://github.com/bubkoo/html-to-image): gera o PNG do card de compartilhamento no navegador
-- [@nuxt/fonts](https://fonts.nuxt.com): baixa e serve localmente a fonte da marca, Patua One (veja [Fonte da marca](#fonte-da-marca))
+- [@nuxt/fonts](https://fonts.nuxt.com): baixa e serve as fontes de marca e interface configuradas no Nuxt
+- [Design system Hotten](assets/css/hotten-theme.css): tokens de cor, tipografia, espaçamento, raios e componentes
 - [API do Deezer](https://developers.deezer.com/api): busca de artistas, músicas e álbuns no "Monte seu card" (API pública, sem chave)
 - [pnpm](https://pnpm.io): gerenciador de pacotes
+
+## Identidade visual e ícones
+
+- [assets/css/hotten-theme.css](assets/css/hotten-theme.css) concentra a paleta, tipografia, escala de espaçamento, raios e classes de botões, abas e cards. O arquivo é importado pelo [nuxt.config.ts](nuxt.config.ts).
+- [public/brand/hotten-icon.svg](public/brand/hotten-icon.svg) é o ícone vetorial-matriz, com cantos arredondados. As versões raster ficam em `hotten-icon-1024.png`, `apple-touch-icon.png` (180 px), `favicon-64.png`, `favicon-32.png` e `favicon-16.png`; [public/favicon.ico](public/favicon.ico) reúne 16, 32 e 64 px.
+- Os lockups horizontais e empilhados, escuros, claros e monocromáticos também ficam em `public/brand/`. O horizontal monocromático exibe apenas o wordmark, sem o símbolo.
+- [public/site.webmanifest](public/site.webmanifest) e o `head` do Nuxt apontam para esses tamanhos e definem o tema escuro da aplicação.
+- Os ícones da interface usam a coleção Lucide pelo componente `Icon` de `@nuxt/icon`; SVGs da marca são ativos de identidade, não ícones de interface.
 
 ## Funcionalidades
 
@@ -34,8 +44,10 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
 
 - Login com Spotify (OAuth) com os escopos `user-read-email` e `user-top-read`
 - Sessão do usuário com nome e foto de perfil
-- Navbar fixa em todas as páginas: marca à esquerda e, à direita, o link "Monte seu card" e "Entrar com Spotify" ou a foto do usuário com menu (nome, "Compartilhar card" e "Sair")
-- Página de apresentação para quem não está logado: wordmark animado "Hotten" no topo (veja [Wordmark animado](#wordmark-animado)), destaque com prévia do card, "Como funciona" em 3 passos, funcionalidades, botões "Entrar com Spotify" e "Ver demonstração" e aviso de que o login está limitado a usuários de teste
+- Navbar fixa em todas as páginas: lockup horizontal estático da marca à esquerda (24 px no celular, 32 px em telas maiores) e, à direita, o link "Monte seu card" e "Entrar com Spotify" ou a foto do usuário com menu
+- Página de apresentação para quem não está logado: wordmark animado "Hotten" somente no Hero (veja [Wordmark animado](#wordmark-animado)), prévia do card, "Como funciona" em 3 passos, funcionalidades e botões de acesso
+- Identidade visual centralizada em `assets/css/hotten-theme.css`, com paleta escura violeta/magenta/laranja, fontes de interface, botões, abas, cards e regras de contraste
+- Ícones de interface em traço fino da coleção Lucide por `@nuxt/icon`; ícone, lockups e favicons da marca ficam em `public/brand/`
 - **Monte seu card** (`/montar`, sem login): escolha um tipo (álbuns, músicas ou artistas), busque no Deezer, monte uma lista de até 10 itens sem repetição, reordene (o 1º é o favorito), edite o título e baixe ou compartilhe o card. A lista fica salva no navegador (localStorage). Busca por [Deezer](https://www.deezer.com)
 - **Modo demonstração** (`/demo` e `/demo/compartilhar`): a retrospectiva e o card com dados fictícios fixos e imagens geradas, sem login e sem chamar o Spotify. Nessas rotas a navbar ignora a sessão real e mostra o avatar genérico do "Visitante" com o botão "Entrar com Spotify"
 - Endpoint que retorna, numa única requisição, os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos nos três períodos: últimas 4 semanas, 6 meses e 1 ano (`time_range` do Spotify)
@@ -164,7 +176,14 @@ hotten/
 │   │   └── top.ts              # Tipos da resposta de /api/top (TopResponse e afins) e RecapUser
 │   └── utils/
 │       └── demo-data.ts        # DEMO_USER e DEMO_TOP: dados fictícios do modo demonstração
-├── public/                     # Arquivos estáticos (favicon, robots.txt)
+├── assets/
+│   └── css/
+│       └── hotten-theme.css    # Tokens e estilos compartilhados da identidade visual
+├── public/
+│   ├── brand/                 # Ícone, lockups e favicons Hotten
+│   ├── favicon.ico            # Favicon em múltiplos tamanhos
+│   ├── robots.txt
+│   └── site.webmanifest       # Nome, cores e ícones instaláveis
 ├── .claude/
 │   └── commands/
 │       └── commit.md           # Comando /commit do Claude Code
@@ -179,7 +198,7 @@ hotten/
 - **`app/composables/`**: composables auto-importados. O `useRecapData()` devolve os dados da retrospectiva (usuário, rankings, estado de carregamento e a função "Atualizar"): nas rotas sob `/demo` usa os dados fixos de `shared/utils/demo-data.ts`, e nas demais busca `/api/top`. Assim `Recap.vue` e `ShareStudio.vue` são os mesmos nas duas versões. O `useCardBuilder()` guarda o estado do Monte seu card, e o `useCardExport()` gera o PNG de qualquer card e cuida de "Baixar imagem" e "Compartilhar" (usado em `/compartilhar` e `/montar`).
 - **`app/middleware/`**: middlewares de rota. O `auth` é usado com `definePageMeta({ middleware: "auth" })` nas páginas que exigem login.
 - **`app/utils/`**: constantes e funções do frontend, auto-importadas pelo Nuxt.
-- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Recap.vue` (a tela da retrospectiva) tem o cabeçalho com o botão "Compartilhar card", carrega os dados uma vez com `useRecapData()`, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho. O `OptionTabs.vue` é o seletor em abas usado no período e no formato. O `ShareCard.vue` é o card de compartilhamento: é renderizado no tamanho real (1080 px de largura) e as telas só o reduzem com `transform: scale`. O `ShareStudio.vue` é a tela de compartilhamento usada em `/compartilhar` e `/demo/compartilhar`. O `AppNavbar.vue` é a navbar, e o `AppLanding.vue`, a página de apresentação. O `GlowingWordmark.vue` é o wordmark animado do topo da apresentação. O `CardPreview.vue` mostra um card reduzido, escalado para caber na largura disponível (até um máximo), e expõe o elemento no tamanho real para gerar a imagem; o `CardExportActions.vue` tem os botões de baixar e compartilhar; o `FavoritesCard.vue` é o card do Monte seu card; o `SearchCombobox.vue` é o campo de busca com os resultados em dropdown.
+- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Recap.vue` (a tela da retrospectiva) tem o cabeçalho com o botão "Compartilhar card", carrega os dados uma vez com `useRecapData()`, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho. O `OptionTabs.vue` é o seletor em abas usado no período e no formato. O `ShareCard.vue` é o card de compartilhamento: é renderizado no tamanho real (1080 px de largura) e as telas só o reduzem com `transform: scale`. O `ShareStudio.vue` é a tela de compartilhamento usada em `/compartilhar` e `/demo/compartilhar`. O `AppNavbar.vue` é a navbar, e o `AppLanding.vue`, a página de apresentação. O `GlowingWordmark.vue` é o wordmark animado do Hero da apresentação. O `CardPreview.vue` mostra um card reduzido, escalado para caber na largura disponível (até um máximo), e expõe o elemento no tamanho real para gerar a imagem; o `CardExportActions.vue` tem os botões de baixar e compartilhar; o `FavoritesCard.vue` é o card do Monte seu card; o `SearchCombobox.vue` é o campo de busca com os resultados em dropdown.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
 - **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado. O `cacheKeyPart(valor)` transforma valores livres (ID de usuário, termo de busca) em chaves de cache seguras. O `rankAlbums(tracks, options)` é uma função pura que calcula o top de álbuns (veja [Como o top de álbuns é calculado](#como-o-top-de-álbuns-é-calculado)).
@@ -204,7 +223,7 @@ A página `/montar` não exige login e usa a busca do [Deezer](https://www.deeze
 - **Busca:** dispara 350 ms depois da última tecla, a partir de 2 caracteres; uma busca nova cancela a anterior. Os resultados abrem num dropdown sobreposto logo abaixo do campo (`SearchCombobox`), sem empurrar a página, com rolagem interna. A altura máxima é o espaço visível abaixo do campo (medido com `visualViewport`, que desconta o teclado do celular), limitada a 320 px no desktop; no celular, tocar no campo rola a página para deixá-lo logo abaixo da navbar. Ele continua aberto ao adicionar itens, para adicionar vários seguidos; ao adicionar o 10º, fecha e tira o foco do campo (o teclado do celular fecha). Também fecha com Esc, ao limpar o campo, pelo botão ✕ (que devolve o foco ao campo) ou com um toque fora, que também tira o foco do campo. Só um foco pedido pela pessoa (toque no campo ou no rótulo, ou Tab) reabre o dropdown e rola a página: focos disparados pelo navegador, como o do Safari no iOS ao reajustar a página, são ignorados. Ao abrir, a lista começa no topo, com o primeiro item disponível destacado. Itens que já estão na lista mostram "Remover" (botão secundário) em vez de "Adicionar". Setas ↑ ↓ movem a seleção, e Enter adiciona o item ou, se ele já está na lista, remove. Segue o padrão de combobox do WAI-ARIA (`role="combobox"`, `aria-expanded`, `role="listbox"` e `aria-activedescendant`). Nos artistas, cada resultado mostra o número de fãs no Deezer (ex.: "1,2 mi de fãs"), para diferenciar artistas com o mesmo nome.
 - **Lista:** até 10 itens, sem repetição (pelo ID do Deezer). O 1º é o favorito e aparece em destaque no card. Dá para subir, descer e remover cada item. Com a lista cheia, um aviso perto do contador pede para remover um item antes de adicionar outro.
 - **Título:** o campo começa vazio e mostra o título padrão do tipo (ex.: "Meus 10 álbuns favoritos"); vazio, o card usa esse padrão.
-- **Persistência:** tipo, título, itens e formato ficam no `localStorage` (`hotten:card-builder:v1`). Quem tinha um card salvo com o nome anterior (`soundprint:card-builder:v1`) tem os dados copiados para a chave nova na primeira carga, e a chave antiga é apagada. Como o `localStorage` só existe no navegador, a montagem só aparece depois de lido; até lá (e no SSR), a página mostra um esqueleto, para o estado salvo aparecer de primeira, sem piscar o padrão.
+- **Persistência:** tipo, título, itens e formato ficam no `localStorage` (`hotten:card-builder:v1`). Dados salvos na chave legada (`soundprint:card-builder:v1`) são copiados para a chave atual na primeira carga, e a chave antiga é apagada após a cópia. Como o `localStorage` só existe no navegador, a montagem só aparece depois de lido; até lá (e no SSR), a página mostra um esqueleto, para o estado salvo aparecer de primeira, sem piscar o padrão.
 - **Card:** o `FavoritesCard` tem o nº 1 com imagem grande e os demais numa lista compacta numerada, nos formatos stories e quadrado. A prévia (`CardPreview`) escala o card para caber na coluna disponível, até 320×560 px, então não causa rolagem lateral em telas estreitas. Baixar e compartilhar seguem o mesmo fluxo de `/compartilhar` (veja abaixo).
 
 ### Modo demonstração
@@ -227,13 +246,13 @@ A marca Hotten usa a **Patua One** (só existe no peso 400). Ela é definida num
 
 - **@nuxt/fonts** ([nuxt.config.ts](nuxt.config.ts)): baixa e serve a fonte localmente, com `global` e `preload` (o wordmark é desenhado num canvas e não aparece no CSS).
 - **Tailwind** ([tailwind.config.ts](tailwind.config.ts)): a classe `font-brand` aplica a família **e** o peso da marca. Não combine com `font-bold`/`font-extrabold`, que gerariam negrito sintético.
-- **Onde aparece:** o logo da navbar, o rodapé dos cards (`ShareCard` e `FavoritesCard`) e o `GlowingWordmark`, que espera a fonte carregar antes de desenhar.
+- **Onde aparece:** o rodapé dos cards (`ShareCard` e `FavoritesCard`) e o `GlowingWordmark`, que espera a fonte carregar antes de desenhar. A navbar usa o lockup horizontal estático.
 
 Para trocar a fonte da marca, mude só o `BRAND_FONT` (e reinicie o `pnpm dev`, já que o `nuxt.config.ts` e o `tailwind.config.ts` leem o arquivo na inicialização).
 
 ## Wordmark animado
 
-O topo da página de apresentação é um efeito próprio, em canvas 2D: a palavra "Hotten" na fonte da marca com um brilho lilás que "respira", e faixas de luz que descem da base de cada perna das letras e se abrem em leque até a borda inferior. A lógica fica em [app/utils/glow-ribbons.ts](app/utils/glow-ribbons.ts) e o componente em [app/components/GlowingWordmark.vue](app/components/GlowingWordmark.vue).
+O Hero da página de apresentação é o único lugar que renderiza este efeito em canvas 2D: a palavra "Hotten" na fonte da marca com um brilho que "respira", e faixas de luz que descem da base de cada perna das letras e se abrem em leque até a borda inferior. A lógica fica em [app/utils/glow-ribbons.ts](app/utils/glow-ribbons.ts) e o componente em [app/components/GlowingWordmark.vue](app/components/GlowingWordmark.vue).
 
 ```vue
 <GlowingWordmark text="Hotten" :scale="1" :spread="1" :intensity="1" />
