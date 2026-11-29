@@ -23,6 +23,8 @@ export interface GlowRibbonsOptions {
   intensity: number;
   /** `font-family` usada no canvas. A fonte já deve estar carregada. */
   fontFamily: string;
+  /** Peso da fonte (ex.: 400, 700). Use um peso que a fonte tenha de verdade. */
+  fontWeight: number;
 }
 
 export interface GlowRibbons {
@@ -254,7 +256,8 @@ export function createGlowRibbons(
   const ny = new Float32Array(SEGMENTS + 1);
   const ws = new Float32Array(SEGMENTS + 1);
 
-  const fontAt = (size: number) => `700 ${size}px ${options.fontFamily}`;
+  const fontAt = (size: number) =>
+    `${options.fontWeight} ${size}px ${options.fontFamily}`;
   /** Altura (px CSS) do ponto `t` de qualquer faixa. */
   const yAt = (t: number) => baselineY + t * (height + 4 - baselineY);
 
@@ -626,7 +629,8 @@ export function createGlowRibbons(
       const relayout =
         (next.text !== undefined && next.text !== options.text) ||
         (next.scale !== undefined && next.scale !== options.scale) ||
-        (next.fontFamily !== undefined && next.fontFamily !== options.fontFamily);
+        (next.fontFamily !== undefined && next.fontFamily !== options.fontFamily) ||
+        (next.fontWeight !== undefined && next.fontWeight !== options.fontWeight);
       const regradient =
         next.intensity !== undefined && next.intensity !== options.intensity;
       Object.assign(options, next);

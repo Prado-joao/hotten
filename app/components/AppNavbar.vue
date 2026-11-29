@@ -40,10 +40,10 @@ async function logout() {
     >
       <NuxtLink
         to="/"
-        class="flex items-center gap-2 text-xl font-extrabold tracking-tight"
+        class="flex items-center gap-2 font-brand text-xl"
       >
         <span class="h-3 w-3 rounded-full bg-green-500" aria-hidden="true" />
-        Soundprint
+        Hotten
       </NuxtLink>
 
       <div class="flex items-center gap-3 sm:gap-5">
@@ -153,7 +153,7 @@ async function logout() {
         to="/"
         class="ml-1 underline underline-offset-2 hover:text-white"
       >
-        Conhecer o Soundprint
+        Conhecer o Hotten
       </NuxtLink>
     </div>
   </header>

@@ -3,7 +3,9 @@ import type { ShareFormat } from "~/utils/share-formats";
 /** Máximo de itens num card "Monte seu card". */
 export const CARD_BUILDER_MAX_ITEMS = 10;
 
-const STORAGE_KEY = "soundprint:card-builder:v1";
+const STORAGE_KEY = "hotten:card-builder:v1";
+/** Chave do nome anterior do projeto (SoundPrint), migrada na primeira carga. */
+const LEGACY_STORAGE_KEY = "soundprint:card-builder:v1";
 
 interface StoredCard {
   type: SearchType;
@@ -20,6 +22,27 @@ export interface UseCardBuilderOptions {
    * `window.confirm`. Devolve `true` para seguir com a troca.
    */
   confirm?: (message: string) => boolean;
+}
+
+/**
+ * Lê o card salvo. Na primeira carga depois da troca de nome, copia o dado da
+ * chave antiga para a nova e só então apaga a antiga (se gravar falhar, nada
+ * se perde).
+ */
+function readStoredCard(): string | null {
+  const storage = window.localStorage;
+  const current = storage.getItem(STORAGE_KEY);
+  if (current !== null) return current;
+  const legacy = storage.getItem(LEGACY_STORAGE_KEY);
+  if (legacy !== null) {
+    try {
+      storage.setItem(STORAGE_KEY, legacy);
+      storage.removeItem(LEGACY_STORAGE_KEY);
+    } catch {
+      // Sem espaço para gravar: usa o dado antigo e tenta migrar na próxima carga.
+    }
+  }
+  return legacy;
 }
 
 const isSearchType = (value: unknown): value is SearchType =>
@@ -118,7 +141,7 @@ export function useCardBuilder(options: UseCardBuilderOptions = {}) {
 
   onMounted(() => {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = readStoredCard();
       const saved = raw ? (JSON.parse(raw) as Partial<StoredCard>) : null;
       if (saved && isSearchType(saved.type)) {
         type.value = saved.type;

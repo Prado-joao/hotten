@@ -12,17 +12,16 @@ const props = withDefaults(
     /** Brilho das faixas e do bloom */
     intensity?: number;
   }>(),
-  { text: "SoundPrint", scale: 1, spread: 1, intensity: 1 },
+  { text: "Hotten", scale: 1, spread: 1, intensity: 1 },
 );
 
-const FONT_FAMILY = '"Space Grotesk", sans-serif';
 /** Tempo máximo esperando a fonte; depois disso desenha com a fonte reserva. */
 const FONT_TIMEOUT_MS = 3000;
 
 async function waitForFont() {
   try {
     await Promise.race([
-      document.fonts.load(`700 100px ${FONT_FAMILY}`, props.text),
+      document.fonts.load(`${BRAND_FONT.weight} 100px ${BRAND_FONT_STACK}`, props.text),
       new Promise((resolve) => setTimeout(resolve, FONT_TIMEOUT_MS)),
     ]);
   } catch {
@@ -50,7 +49,8 @@ const stop = watch(canvasEl, async (canvas) => {
     scale: props.scale,
     spread: props.spread,
     intensity: props.intensity,
-    fontFamily: FONT_FAMILY,
+    fontFamily: BRAND_FONT_STACK,
+    fontWeight: BRAND_FONT.weight,
   });
 });
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { SHARE_FORMATS } from "~/utils/share-formats";
 
-useHead({ title: "Monte seu card · Soundprint" });
+useHead({ title: "Monte seu card · Hotten" });
 
 /** Espera depois da última tecla antes de buscar. */
 const SEARCH_DEBOUNCE_MS = 350;
@@ -91,7 +91,7 @@ const exporter = useCardExport({
   width: () => size.value.width,
   height: () => size.value.height,
   fileName: () =>
-    `soundprint-${slug(typeInfo.value.label)}-favoritos-${size.value.slug}.png`,
+    `hotten-${slug(typeInfo.value.label)}-favoritos-${size.value.slug}.png`,
   key: () =>
     JSON.stringify([
       type.value,
