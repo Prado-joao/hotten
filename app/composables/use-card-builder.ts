@@ -1,67 +1,29 @@
 import type { ShareFormat } from "~/utils/share-formats";
+import type { ConfirmOptions } from "~/composables/use-confirm-dialog";
 
 /** Máximo de itens num card "Monte seu card". */
 export const CARD_BUILDER_MAX_ITEMS = 10;
 
-const STORAGE_KEY = "hotten:card-builder:v1";
-/** Chave anterior, mantida para migrar cards já salvos no navegador. */
-const LEGACY_STORAGE_KEY = "soundprint:card-builder:v1";
-
-interface StoredCard {
-  type: SearchType;
-  /** `null` = título padrão do tipo */
-  customTitle: string | null;
-  items: SearchResult[];
-  /** Formato da imagem (stories ou quadrado) */
-  format: ShareFormat;
-}
+/**
+ * Chaves onde versões anteriores salvavam o card. O card não é mais salvo
+ * (recarregar a tela começa do zero); as chaves só são apagadas.
+ */
+const STALE_STORAGE_KEYS = ["hotten:card-builder:v1", "soundprint:card-builder:v1"];
 
 export interface UseCardBuilderOptions {
   /**
-   * Pergunta antes de trocar de tipo com itens na lista. Padrão:
-   * `window.confirm`. Devolve `true` para seguir com a troca.
+   * Pergunta antes de trocar de tipo com itens na lista. Padrão: a modal do
+   * `useConfirmDialog`. Resolve com `true` para seguir com a troca.
    */
-  confirm?: (message: string) => boolean;
+  confirm?: (options: ConfirmOptions) => boolean | Promise<boolean>;
 }
-
-/**
- * Lê o card salvo. Na primeira carga depois da troca de nome, copia o dado da
- * chave antiga para a nova e só então apaga a antiga (se gravar falhar, nada
- * se perde).
- */
-function readStoredCard(): string | null {
-  const storage = window.localStorage;
-  const current = storage.getItem(STORAGE_KEY);
-  if (current !== null) return current;
-  const legacy = storage.getItem(LEGACY_STORAGE_KEY);
-  if (legacy !== null) {
-    try {
-      storage.setItem(STORAGE_KEY, legacy);
-      storage.removeItem(LEGACY_STORAGE_KEY);
-    } catch {
-      // Sem espaço para gravar: usa o dado antigo e tenta migrar na próxima carga.
-    }
-  }
-  return legacy;
-}
-
-const isSearchType = (value: unknown): value is SearchType =>
-  value === "artist" || value === "track" || value === "album";
-
-const isShareFormat = (value: unknown): value is ShareFormat =>
-  value === "story" || value === "square";
-
-const isSearchResult = (value: unknown): value is SearchResult =>
-  typeof value === "object" &&
-  value !== null &&
-  typeof (value as SearchResult).id === "string" &&
-  typeof (value as SearchResult).name === "string";
 
 /**
  * Estado do "Monte seu card": um tipo por card, até 10 itens sem repetição
- * (o 1º é o favorito), título editável e persistência no localStorage.
+ * (o 1º é o favorito), título editável. Fica só em memória: recarregar a tela começa do zero.
  */
 export function useCardBuilder(options: UseCardBuilderOptions = {}) {
+  const { confirm: confirmDialog } = useConfirmDialog();
   const type = ref<SearchType>("album");
   const items = ref<SearchResult[]>([]);
   /** Título digitado pelo usuário; `null` usa o padrão do tipo. */
@@ -104,26 +66,34 @@ export function useCardBuilder(options: UseCardBuilderOptions = {}) {
 
   /**
    * Troca o tipo do card, limpando a lista e o título (que volta ao padrão do
-   * novo tipo). Se houver algo a perder, pede confirmação antes. Devolve
+   * novo tipo). Se houver algo a perder, pede confirmação antes. Resolve com
    * `true` se o tipo mudou.
    */
-  function setType(next: SearchType): boolean {
+  /**
+   * O que se perde ao limpar a montagem, pronto para uma frase
+   * ("os 3 itens da lista e o título"). `null` quando não há nada a perder.
+   */
+  const unsavedSummary = computed(() => {
+    const n = items.value.length;
+    const parts = [
+      n > 0 && `${n === 1 ? "o item" : `os ${n} itens`} da lista`,
+      !!customTitle.value?.trim() && "o título",
+    ].filter(Boolean);
+    return parts.length ? parts.join(" e ") : null;
+  });
+
+  async function setType(next: SearchType): Promise<boolean> {
     if (next === type.value) return false;
-    const hasTitle = !!customTitle.value?.trim();
-    if (items.value.length > 0 || hasTitle) {
-      const lost = [
-        items.value.length > 0 &&
-          `os ${items.value.length} ${items.value.length === 1 ? "item" : "itens"} da lista`,
-        hasTitle && "o título",
-      ]
-        .filter(Boolean)
-        .join(" e ");
-      const confirm =
-        options.confirm ?? ((message: string) => window.confirm(message));
-      const ok = confirm(
-        `Trocar para ${cardTypeInfo(next).label.toLowerCase()} limpa ${lost}. Continuar?`,
-      );
-      if (!ok) return false;
+    const lost = unsavedSummary.value;
+    if (lost) {
+      const confirm = options.confirm ?? confirmDialog;
+      const ok = await confirm({
+        title: `Trocar para ${cardTypeInfo(next).label.toLowerCase()}?`,
+        message: `Isso limpa ${lost}.`,
+        confirmLabel: "Trocar",
+      });
+      // A lista pode ter mudado enquanto a modal estava aberta.
+      if (!ok || next === type.value) return false;
     }
     type.value = next;
     items.value = [];
@@ -135,63 +105,28 @@ export function useCardBuilder(options: UseCardBuilderOptions = {}) {
     items.value = [];
   }
 
-  // Persistência: carrega no cliente depois de montar (o SSR usa o estado
-  // inicial, sem diferença de hidratação) e salva a cada mudança.
-  const loaded = ref(false);
-
+  // Limpa o que versões anteriores deixaram salvo no navegador.
   onMounted(() => {
     try {
-      const raw = readStoredCard();
-      const saved = raw ? (JSON.parse(raw) as Partial<StoredCard>) : null;
-      if (saved && isSearchType(saved.type)) {
-        type.value = saved.type;
-        customTitle.value =
-          typeof saved.customTitle === "string" ? saved.customTitle : null;
-        const seen = new Set<string>();
-        items.value = (Array.isArray(saved.items) ? saved.items : [])
-          .filter(isSearchResult)
-          .filter((item) => !seen.has(item.id) && seen.add(item.id))
-          .slice(0, CARD_BUILDER_MAX_ITEMS);
-        if (isShareFormat(saved.format)) format.value = saved.format;
-      }
+      for (const key of STALE_STORAGE_KEYS) window.localStorage.removeItem(key);
     } catch {
-      // Storage bloqueado ou dado corrompido: começa do zero.
+      // Storage bloqueado: não há nada a limpar.
     }
-    loaded.value = true;
   });
-
-  watch(
-    [type, customTitle, items, format],
-    () => {
-      if (!loaded.value) return;
-      const data: StoredCard = {
-        type: type.value,
-        customTitle: customTitle.value,
-        items: items.value,
-        format: format.value,
-      };
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch {
-        // Sem storage (ex.: aba anônima com bloqueio): segue só em memória.
-      }
-    },
-    { deep: true },
-  );
 
   return {
     type: readonly(type),
     items: readonly(items),
     /** Ligue ao campo de título; vazio (ou `null`) usa o título padrão. */
     customTitle,
-    /** Ligue às abas de formato; é salvo junto com o resto. */
+    /** Ligue às abas de formato. */
     format,
     title,
     defaultTitle,
     count,
     isFull,
     max: CARD_BUILDER_MAX_ITEMS,
-    loaded: readonly(loaded),
+    unsavedSummary,
     has,
     add,
     remove,

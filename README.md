@@ -62,7 +62,7 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
 - Página de apresentação para quem não está logado: wordmark animado "Hotten" somente no Hero (veja [Wordmark animado](#wordmark-animado)), prévia do card, "Como funciona" em 3 passos, funcionalidades e botões de acesso
 - Identidade visual centralizada em `assets/css/hotten-theme.css`, com paleta escura violeta/magenta/laranja, fontes de interface, botões, abas, cards e regras de contraste
 - Ícones de interface em traço fino da coleção Lucide por `@nuxt/icon`; ícone, lockups e favicons da marca ficam em `public/brand/`
-- **Monte seu card** (`/montar`, sem login): escolha um tipo (álbuns, músicas ou artistas), busque no Deezer, monte uma lista de até 10 itens sem repetição, reordene (o 1º é o favorito), edite o título e baixe ou compartilhe o card. A lista fica salva no navegador (localStorage). Busca por [Deezer](https://www.deezer.com)
+- **Monte seu card** (`/montar`, sem login): escolha um tipo (álbuns, músicas ou artistas), busque no Deezer, monte uma lista de até 10 itens sem repetição, reordene (o 1º é o favorito), edite o título e baixe ou compartilhe o card. A montagem fica só na tela: recarregar a página começa do zero. Busca por [Deezer](https://www.deezer.com)
 - **Modo demonstração** (`/demo` e `/demo/compartilhar`): a retrospectiva e o card com dados fictícios fixos e imagens geradas, sem login e sem chamar o Spotify. Nessas rotas a navbar ignora a sessão real e mostra o avatar genérico do "Visitante" com o botão "Entrar com Spotify"
 - Endpoint que retorna, numa única requisição, os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos nos três períodos: últimas 4 semanas, 6 meses e 1 ano (`time_range` do Spotify)
 - Cache no servidor por usuário, válido por 6 horas
@@ -138,7 +138,7 @@ hotten/
 ├── app/
 │   ├── app.vue                 # Raiz: layout + página atual
 │   ├── layouts/
-│   │   └── default.vue         # Navbar + conteúdo da página
+│   │   └── default.vue         # Navbar, conteúdo da página, rodapé e modal de confirmação
 │   ├── pages/
 │   │   ├── index.vue           # /: apresentação (deslogado) ou retrospectiva (logado)
 │   │   ├── compartilhar.vue    # /compartilhar: card com os dados reais (exige login)
@@ -151,6 +151,7 @@ hotten/
 │   │   ├── AppNavbar.vue       # Navbar fixa, menu do usuário e faixa do modo demonstração
 │   │   ├── CardExportActions.vue # Botões "Baixar imagem" e "Compartilhar" de um card
 │   │   ├── CardPreview.vue     # Prévia reduzida de um card no tamanho real
+│   │   ├── ConfirmDialog.vue   # Modal de confirmação centralizada (montada no layout)
 │   │   ├── FavoritesCard.vue   # Card do Monte seu card (nº 1 em destaque e lista)
 │   │   ├── GlowingWordmark.vue # Wordmark animado da apresentação (canvas)
 │   │   ├── OptionTabs.vue      # Abas de opção (período, formato)
@@ -160,8 +161,9 @@ hotten/
 │   │   ├── ShareCard.vue       # Card de compartilhamento no tamanho real da imagem
 │   │   └── ShareStudio.vue     # Tela de compartilhamento: prévia, opções, baixar e compartilhar
 │   ├── composables/
-│   │   ├── use-card-builder.ts # useCardBuilder: estado do Monte seu card (tipo, itens, título, formato, localStorage)
+│   │   ├── use-card-builder.ts # useCardBuilder: estado do Monte seu card (tipo, itens, título, formato; só em memória)
 │   │   ├── use-card-export.ts  # useCardExport: gerar, baixar e compartilhar o PNG de um card
+│   │   ├── use-confirm-dialog.ts # useConfirmDialog: abre a modal de confirmação e devolve a resposta
 │   │   └── use-recap-data.ts   # useRecapData: dados reais ou do demo; useDemoMode
 │   ├── middleware/
 │   │   └── auth.ts             # Exige login; sem sessão, redireciona para /
@@ -212,7 +214,7 @@ hotten/
 - **`app/composables/`**: composables auto-importados. O `useRecapData()` devolve os dados da retrospectiva (usuário, rankings, estado de carregamento e a função "Atualizar"): nas rotas sob `/demo` usa os dados fixos de `shared/utils/demo-data.ts`, e nas demais busca `/api/top`. Assim `Recap.vue` e `ShareStudio.vue` são os mesmos nas duas versões. O `useCardBuilder()` guarda o estado do Monte seu card, e o `useCardExport()` gera o PNG de qualquer card e cuida de "Baixar imagem" e "Compartilhar" (usado em `/compartilhar` e `/montar`).
 - **`app/middleware/`**: middlewares de rota. O `auth` é usado com `definePageMeta({ middleware: "auth" })` nas páginas que exigem login.
 - **`app/utils/`**: constantes e funções do frontend, auto-importadas pelo Nuxt.
-- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Recap.vue` (a tela da retrospectiva) tem o cabeçalho com o botão "Compartilhar card", carrega os dados uma vez com `useRecapData()`, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho. O `OptionTabs.vue` é o seletor em abas usado no período e no formato. O `ShareCard.vue` é o card de compartilhamento: é renderizado no tamanho real (1080 px de largura) e as telas só o reduzem com `transform: scale`. O `ShareStudio.vue` é a tela de compartilhamento usada em `/compartilhar` e `/demo/compartilhar`. O `AppNavbar.vue` é a navbar, e o `AppLanding.vue`, a página de apresentação. O `GlowingWordmark.vue` é o wordmark animado do Hero da apresentação. O `CardPreview.vue` mostra um card reduzido, escalado para caber na largura disponível (até um máximo), e expõe o elemento no tamanho real para gerar a imagem; o `CardExportActions.vue` tem os botões de baixar e compartilhar; o `FavoritesCard.vue` é o card do Monte seu card; o `SearchCombobox.vue` é o campo de busca com os resultados em dropdown.
+- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Recap.vue` (a tela da retrospectiva) tem o cabeçalho com o botão "Compartilhar card", carrega os dados uma vez com `useRecapData()`, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho. O `OptionTabs.vue` é o seletor em abas usado no período e no formato. O `ShareCard.vue` é o card de compartilhamento: é renderizado no tamanho real (1080 px de largura) e as telas só o reduzem com `transform: scale`. O `ShareStudio.vue` é a tela de compartilhamento usada em `/compartilhar` e `/demo/compartilhar`. O `AppNavbar.vue` é a navbar, e o `AppLanding.vue`, a página de apresentação. O `GlowingWordmark.vue` é o wordmark animado do Hero da apresentação. O `CardPreview.vue` mostra um card reduzido, escalado para caber na largura disponível (até um máximo), e expõe o elemento no tamanho real para gerar a imagem; o `CardExportActions.vue` tem os botões de baixar e compartilhar; o `FavoritesCard.vue` é o card do Monte seu card; o `SearchCombobox.vue` é o campo de busca com os resultados em dropdown. O `ConfirmDialog.vue` é a modal de confirmação: fica montada uma vez no layout e abre quando alguém chama `useConfirmDialog().confirm({ title, message })`, que devolve uma promessa com `true` ou `false`. Use no lugar do `window.confirm`.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
 - **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado. O `cacheKeyPart(valor)` transforma valores livres (ID de usuário, termo de busca) em chaves de cache seguras. O `rankAlbums(tracks, options)` é uma função pura que calcula o top de álbuns (veja [Como o top de álbuns é calculado](#como-o-top-de-álbuns-é-calculado)).
@@ -233,11 +235,12 @@ hotten/
 
 A página `/montar` não exige login e usa a busca do [Deezer](https://www.deezer.com) (via `GET /api/search`):
 
-- **Tipo:** um por card (álbuns, músicas ou artistas). Trocar de tipo limpa a lista e o título, que volta ao padrão do novo tipo; se houver itens ou título digitado, pede confirmação antes.
+- **Tipo:** um por card (álbuns, músicas ou artistas). Trocar de tipo limpa a lista e o título, que volta ao padrão do novo tipo; se houver itens ou título digitado, pede confirmação antes numa modal centralizada.
 - **Busca:** dispara 350 ms depois da última tecla, a partir de 2 caracteres; uma busca nova cancela a anterior. Os resultados abrem num dropdown sobreposto logo abaixo do campo (`SearchCombobox`), sem empurrar a página, com rolagem interna. A altura máxima é o espaço visível abaixo do campo (medido com `visualViewport`, que desconta o teclado do celular), limitada a 320 px no desktop; no celular, tocar no campo rola a página para deixá-lo logo abaixo da navbar. Ele continua aberto ao adicionar itens, para adicionar vários seguidos; ao adicionar o 10º, fecha e tira o foco do campo (o teclado do celular fecha). Também fecha com Esc, ao limpar o campo, pelo botão ✕ (que devolve o foco ao campo) ou com um toque fora, que também tira o foco do campo. Só um foco pedido pela pessoa (toque no campo ou no rótulo, ou Tab) reabre o dropdown e rola a página: focos disparados pelo navegador, como o do Safari no iOS ao reajustar a página, são ignorados. Ao abrir, a lista começa no topo, com o primeiro item disponível destacado. Itens que já estão na lista mostram "Remover" (botão secundário) em vez de "Adicionar". Setas ↑ ↓ movem a seleção, e Enter adiciona o item ou, se ele já está na lista, remove. Segue o padrão de combobox do WAI-ARIA (`role="combobox"`, `aria-expanded`, `role="listbox"` e `aria-activedescendant`). Nos artistas, cada resultado mostra o número de fãs no Deezer (ex.: "1,2 mi de fãs"), para diferenciar artistas com o mesmo nome.
 - **Lista:** até 10 itens, sem repetição (pelo ID do Deezer). O 1º é o favorito e aparece em destaque no card. Dá para subir, descer e remover cada item. Com a lista cheia, um aviso perto do contador pede para remover um item antes de adicionar outro.
 - **Título:** o campo começa vazio e mostra o título padrão do tipo (ex.: "Meus 10 álbuns favoritos"); vazio, o card usa esse padrão.
-- **Persistência:** tipo, título, itens e formato ficam no `localStorage` (`hotten:card-builder:v1`). Dados salvos na chave legada (`soundprint:card-builder:v1`) são copiados para a chave atual na primeira carga, e a chave antiga é apagada após a cópia. Como o `localStorage` só existe no navegador, a montagem só aparece depois de lido; até lá (e no SSR), a página mostra um esqueleto, para o estado salvo aparecer de primeira, sem piscar o padrão.
+- **Sem persistência:** tipo, título, itens e formato ficam só em memória. Recarregar ou sair da página volta tudo ao padrão (álbuns, título padrão, stories, lista vazia). As chaves que versões anteriores gravavam no `localStorage` (`hotten:card-builder:v1` e `soundprint:card-builder:v1`) são apagadas quando a página abre.
+- **Aviso ao sair:** com itens na lista ou título digitado, sair do `/montar` por um link do app abre a modal de confirmação ("Sair sem baixar o card?"). Recarregar ou fechar a aba limpa a montagem sem perguntar. Com a montagem vazia, não há aviso.
 - **Card:** o `FavoritesCard` tem o nº 1 com imagem grande e os demais numa lista compacta numerada, nos formatos stories e quadrado. A prévia (`CardPreview`) escala o card para caber na coluna disponível, até 320×560 px, então não causa rolagem lateral em telas estreitas. Baixar e compartilhar seguem o mesmo fluxo de `/compartilhar` (veja abaixo).
 
 ### Modo demonstração

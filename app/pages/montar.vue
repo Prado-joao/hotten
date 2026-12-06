@@ -18,7 +18,6 @@ const {
   count,
   isFull,
   max,
-  loaded,
 } = builder;
 const typeInfo = computed(() => cardTypeInfo(type.value));
 
@@ -26,6 +25,21 @@ const typeInfo = computed(() => cardTypeInfo(type.value));
 const typeModel = computed({
   get: () => type.value,
   set: (next: SearchType) => builder.setType(next),
+});
+
+// Aviso antes de perder a montagem (que não é salva) ao navegar para outra
+// página do app. Recarregar ou fechar a aba limpa sem perguntar.
+const { confirm } = useConfirmDialog();
+
+onBeforeRouteLeave(async () => {
+  const lost = builder.unsavedSummary.value;
+  if (!lost) return true;
+  return confirm({
+    title: "Sair sem baixar o card?",
+    message: `O card não fica salvo: você perde ${lost}.`,
+    confirmLabel: "Sair",
+    cancelLabel: "Continuar montando",
+  });
 });
 
 // Busca com debounce. Uma busca nova cancela a anterior.
@@ -113,28 +127,7 @@ const exporter = useCardExport({
       </p>
     </header>
 
-    <!--
-      Só renderiza depois de ler o localStorage: assim o tipo, o título, a
-      lista e o formato salvos aparecem de primeira, sem piscar o estado padrão.
-    -->
-    <div
-      v-if="!loaded"
-      class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto]"
-      aria-busy="true"
-      aria-label="Carregando seu card"
-    >
-      <div class="flex flex-col gap-8">
-        <div class="h-[68px] w-72 max-w-full animate-pulse rounded-xl bg-surface" />
-        <div class="h-[76px] animate-pulse rounded-xl bg-surface" />
-        <div class="h-[76px] animate-pulse rounded-xl bg-surface" />
-        <div class="h-40 animate-pulse rounded-xl bg-surface" />
-      </div>
-      <div
-        class="mx-auto aspect-[9/16] w-full max-w-[315px] animate-pulse rounded-xl bg-surface"
-      />
-    </div>
-
-    <div v-else class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
       <!-- Montagem -->
       <div class="flex min-w-0 flex-col gap-8">
         <div class="flex flex-col gap-2">
