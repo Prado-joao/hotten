@@ -40,68 +40,71 @@ const features = [
   <section>
     <GlowingWordmark />
     <div class="mx-auto max-w-6xl px-4">
-    <!-- Destaque -->
-    <div
-      class="flex flex-col items-center gap-12 pb-16 pt-4 md:flex-row md:justify-between md:pb-24 md:pt-8"
-    >
-      <div class="max-w-xl text-center md:text-left">
-        <p
-          class="hotten-pill mb-4 inline-block rounded-full border px-3 py-1 text-xs font-semibold"
-        >
-          Sua retrospectiva musical, quando quiser
-        </p>
-        <h1 class="text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
-          Descubra a <span class="hotten-gradient-word">trilha sonora</span> do seu mês
-        </h1>
-        <p class="mt-5 text-base text-muted">
-          Conecte seu Spotify e veja seus artistas, músicas e álbuns mais ouvidos
-          nas últimas 4 semanas, nos últimos 6 meses ou no último ano. Depois,
-          transforme tudo em um card para compartilhar.
-        </p>
+      <!-- Destaque -->
+      <div
+        class="flex flex-col items-center gap-12 pb-16 pt-4 md:flex-row md:justify-between md:pb-24 md:pt-8"
+      >
+        <div class="max-w-xl text-center md:text-left">
+          <p
+            class="hotten-pill mb-4 inline-block rounded-full border px-3 py-1 text-xs font-semibold"
+          >
+            Sua retrospectiva musical, quando quiser
+          </p>
+          <h1
+            class="text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
+          >
+            Descubra a
+            <span class="hotten-gradient-word">trilha sonora</span> do seu mês
+          </h1>
+          <p class="mt-5 text-base text-muted">
+            Conecte seu Spotify e veja seus artistas, músicas e álbuns mais
+            ouvidos nas últimas 4 semanas, nos últimos 6 meses ou no último ano.
+            Depois, transforme tudo em um card para compartilhar.
+          </p>
 
-        <div
-          class="mt-8 flex flex-col items-center gap-3 sm:flex-row md:justify-start"
-        >
-          <a
-            href="/auth/spotify"
-            class="hotten-button hotten-button--primary w-full px-6 py-3 text-center sm:w-auto"
+          <div
+            class="mt-8 flex flex-col items-center gap-3 sm:flex-row md:justify-start"
           >
-            Entrar com Spotify
-          </a>
-          <NuxtLink
-            to="/demo"
-            class="hotten-button hotten-button--secondary w-full px-6 py-3 text-center sm:w-auto"
-          >
-            Ver demonstração
-          </NuxtLink>
+            <a
+              href="/auth/spotify"
+              class="hotten-button hotten-button--primary w-full px-6 py-3 text-center sm:w-auto"
+            >
+              Entrar com Spotify
+            </a>
+            <NuxtLink
+              to="/demo"
+              class="hotten-button hotten-button--secondary w-full px-6 py-3 text-center sm:w-auto"
+            >
+              Ver demonstração
+            </NuxtLink>
+          </div>
+
+          <p class="mt-4 text-xs text-subtle">
+            O app ainda está em modo de desenvolvimento no Spotify: por
+            enquanto, só usuários de teste cadastrados conseguem entrar. A
+            demonstração mostra tudo com dados de exemplo.
+          </p>
         </div>
 
-        <p class="mt-4 text-xs text-subtle">
-          O app ainda está em modo de desenvolvimento no Spotify: por enquanto,
-          só usuários de teste cadastrados conseguem entrar. A demonstração
-          mostra tudo com dados de exemplo.
-        </p>
+        <!-- Prévia do card com os dados do demo; encolhe em telas estreitas -->
+        <CardPreview
+          :width="1080"
+          :height="1080"
+          :max-width="PREVIEW_MAX_SIZE"
+          :max-height="PREVIEW_MAX_SIZE"
+          class="rotate-2"
+          aria-hidden="true"
+        >
+          <ShareCard
+            :user-name="DEMO_USER.name"
+            :user-avatar="DEMO_USER.avatar"
+            :top="DEMO_TOP.short_term"
+            period-title="Últimas 4 semanas"
+            period="short_term"
+            format="square"
+          />
+        </CardPreview>
       </div>
-
-      <!-- Prévia do card com os dados do demo; encolhe em telas estreitas -->
-      <CardPreview
-        :width="1080"
-        :height="1080"
-        :max-width="PREVIEW_MAX_SIZE"
-        :max-height="PREVIEW_MAX_SIZE"
-        class="rotate-2"
-        aria-hidden="true"
-      >
-        <ShareCard
-          :user-name="DEMO_USER.name"
-          :user-avatar="DEMO_USER.avatar"
-          :top="DEMO_TOP.short_term"
-          period-title="Últimas 4 semanas"
-          period="short_term"
-          format="square"
-        />
-      </CardPreview>
-    </div>
     </div>
   </section>
 
@@ -149,7 +152,9 @@ const features = [
     <!-- Chamada final -->
     <section class="border-t border-line py-16 text-center">
       <h2 class="text-3xl font-bold">Pronto para ver a sua?</h2>
-      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <div
+        class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
+      >
         <a
           href="/auth/spotify"
           class="hotten-button hotten-button--primary w-full px-6 py-3 sm:w-auto"
