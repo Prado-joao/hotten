@@ -33,6 +33,20 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
 ## Identidade visual e ícones
 
 - [assets/css/hotten-theme.css](assets/css/hotten-theme.css) concentra a paleta, tipografia, escala de espaçamento, raios e classes de botões, abas e cards. O arquivo é importado pelo [nuxt.config.ts](nuxt.config.ts).
+- As cores da paleta viram classes do Tailwind no [tailwind.config.ts](tailwind.config.ts). Use elas em vez das cores padrão do Tailwind (`zinc`, `gray` etc.):
+
+  | Classe | Token | Uso |
+  | --- | --- | --- |
+  | `bg-base` | `--hotten-bg` | Fundo da página |
+  | `bg-surface` | `--hotten-surface` | Cards, menus e dropdowns |
+  | `bg-raised` | `--hotten-border` | Botões, chips e hover sobre a superfície |
+  | `border-line`, `ring-line` | `--hotten-border` | Contornos e divisores |
+  | `text-fg` | `--hotten-text-primary` | Texto principal |
+  | `text-muted` | `--hotten-text-secondary` | Descrições e legendas |
+  | `text-subtle` | `--hotten-text-subtle` | Dicas e metadados discretos |
+  | `*-brand-violet`, `*-brand-magenta`, `*-brand-orange` | `--hotten-violet` etc. | Destaques |
+
+  As classes leem as variáveis CSS, então não aceitam o modificador de opacidade (`bg-surface/50`).
 - [public/brand/hotten-icon.svg](public/brand/hotten-icon.svg) é o ícone vetorial-matriz, com cantos arredondados. As versões raster ficam em `hotten-icon-1024.png`, `apple-touch-icon.png` (180 px), `favicon-64.png`, `favicon-32.png` e `favicon-16.png`; [public/favicon.ico](public/favicon.ico) reúne 16, 32 e 64 px.
 - Os lockups horizontais e empilhados, escuros, claros e monocromáticos também ficam em `public/brand/`. O horizontal monocromático exibe apenas o wordmark, sem o símbolo.
 - [public/site.webmanifest](public/site.webmanifest) e o `head` do Nuxt apontam para esses tamanhos e definem o tema escuro da aplicação.
@@ -188,7 +202,7 @@ hotten/
 │   └── commands/
 │       └── commit.md           # Comando /commit do Claude Code
 ├── nuxt.config.ts              # Módulos, fonte da marca e configuração do servidor de dev
-├── tailwind.config.ts          # Classe font-brand (fonte da marca)
+├── tailwind.config.ts          # Cores da paleta e classe font-brand (fonte da marca)
 └── .env.example                # Variáveis de ambiente necessárias
 ```
 

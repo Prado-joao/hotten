@@ -1,9 +1,9 @@
 import { toPng } from "html-to-image";
 import type { MaybeRefOrGetter } from "vue";
 
-/** Bloco cinza (zinc-800) usado no lugar de imagens que não puderem ser baixadas. */
+/** Bloco na cor de superfície elevada da paleta (--hotten-border) usado no lugar de imagens que não puderem ser baixadas. */
 const IMAGE_PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="#27272a"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="#2A2238"/></svg>',
 )}`;
 /** Quantas imagens convertidas ficam guardadas para as próximas exportações. */
 const DATA_URL_CACHE_SIZE = 60;

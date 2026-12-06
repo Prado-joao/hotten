@@ -47,7 +47,7 @@ defineExpose({ el });
   >
     <!-- O card tem o tamanho real e é reduzido só na tela -->
     <div
-      class="shrink-0 overflow-hidden rounded-xl shadow-2xl ring-1 ring-zinc-800"
+      class="shrink-0 overflow-hidden rounded-xl shadow-2xl ring-1 ring-line"
       :style="{ width: `${width * scale}px`, height: `${height * scale}px` }"
     >
       <div

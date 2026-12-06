@@ -29,7 +29,7 @@ const exporter = useCardExport({
     <header class="flex items-center justify-between gap-4">
       <NuxtLink
         :to="backLink"
-        class="rounded-full bg-zinc-800 px-4 py-2 text-sm hover:bg-zinc-700"
+        class="rounded-full bg-raised px-4 py-2 text-sm hover:brightness-125"
       >
         <Icon name="lucide:arrow-left" class="mr-1 inline h-4 w-4" aria-hidden="true" />
         Voltar
@@ -38,7 +38,7 @@ const exporter = useCardExport({
       <span class="w-20" aria-hidden="true" />
     </header>
 
-    <p v-if="!data && status === 'pending'" class="text-center text-zinc-400">
+    <p v-if="!data && status === 'pending'" class="text-center text-muted">
       Carregando sua retrospectiva...
     </p>
     <p v-else-if="!top || !user" class="hotten-error text-center">
@@ -63,14 +63,14 @@ const exporter = useCardExport({
       <!-- Opções e ações -->
       <div class="flex w-full max-w-xs flex-col gap-6">
         <div class="flex flex-col gap-2">
-          <span class="text-sm font-semibold text-zinc-400">Período</span>
+          <span class="text-sm font-semibold text-muted">Período</span>
           <OptionTabs v-model="range" :options="PERIODS" label="Período" />
         </div>
 
         <div class="flex flex-col gap-2">
-          <span class="text-sm font-semibold text-zinc-400">Formato</span>
+          <span class="text-sm font-semibold text-muted">Formato</span>
           <OptionTabs v-model="format" :options="SHARE_FORMATS" label="Formato" />
-          <span class="text-xs text-zinc-500">
+          <span class="text-xs text-subtle">
             {{ size.width }} × {{ size.height }} px
           </span>
         </div>

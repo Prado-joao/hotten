@@ -87,13 +87,13 @@ const c = computed(() =>
           :src="first.image"
           crossorigin="anonymous"
           alt=""
-          class="shrink-0 bg-zinc-800 object-cover shadow-2xl ring-4 ring-[var(--hotten-violet)]"
+          class="shrink-0 bg-raised object-cover shadow-2xl ring-4 ring-[var(--hotten-violet)]"
           :class="[c.highlightImage, round ? 'rounded-full' : 'rounded-2xl']"
           @error="onError(first.image)"
         />
         <div
           v-else
-          class="shrink-0 bg-zinc-800 ring-4 ring-[var(--hotten-violet)]"
+          class="shrink-0 bg-raised ring-4 ring-[var(--hotten-violet)]"
           :class="[c.highlightImage, round ? 'rounded-full' : 'rounded-2xl']"
         />
         <div class="min-w-0">
@@ -108,7 +108,7 @@ const c = computed(() =>
           </p>
           <p
             v-if="first.subtitle"
-            class="mt-[8px] truncate text-zinc-400"
+            class="mt-[8px] truncate text-muted"
             :class="c.highlightSubtitle"
           >
             {{ first.subtitle }}
@@ -135,20 +135,20 @@ const c = computed(() =>
             :src="item.image"
             crossorigin="anonymous"
             alt=""
-            class="shrink-0 bg-zinc-800 object-cover"
+            class="shrink-0 bg-raised object-cover"
             :class="[c.thumb, round ? 'rounded-full' : 'rounded-md']"
             @error="onError(item.image)"
           />
           <div
             v-else
-            class="shrink-0 bg-zinc-800"
+            class="shrink-0 bg-raised"
             :class="[c.thumb, round ? 'rounded-full' : 'rounded-md']"
           />
           <div class="min-w-0">
             <p class="truncate font-bold" :class="c.rowName">{{ item.name }}</p>
             <p
               v-if="item.subtitle"
-              class="truncate text-zinc-400"
+              class="truncate text-muted"
               :class="c.rowSubtitle"
             >
               {{ item.subtitle }}
@@ -160,7 +160,7 @@ const c = computed(() =>
 
     <p
       v-else
-      class="flex flex-1 items-center justify-center text-center text-zinc-500"
+      class="flex flex-1 items-center justify-center text-center text-subtle"
       :class="c.empty"
     >
       Adicione itens para montar seu card
@@ -171,7 +171,7 @@ const c = computed(() =>
         <img src="/brand/hotten-icon.svg" alt="" class="h-[0.8em] w-[0.8em]" />
         Hotten
       </span>
-      <span class="text-zinc-500" :class="c.footer">Monte o seu</span>
+      <span class="text-subtle" :class="c.footer">Monte o seu</span>
     </footer>
   </div>
 </template>
