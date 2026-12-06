@@ -37,12 +37,18 @@ const features = [
 </script>
 
 <template>
+  <!--
+    Hero e seções usam o UiContainer, o mesmo da navbar: o logo, a borda do
+    hero e o título começam na mesma linha.
+  -->
   <section>
-    <GlowingWordmark />
-    <div class="mx-auto max-w-6xl px-4">
+    <UiContainer>
+      <GlowingWordmark />
+    </UiContainer>
+    <UiContainer class="mt-12 md:mt-16">
       <!-- Destaque -->
       <div
-        class="flex flex-col items-center gap-12 pb-16 pt-4 md:flex-row md:justify-between md:pb-24 md:pt-8"
+        class="flex flex-col items-center gap-12 pb-16 md:flex-row md:justify-between md:pb-24"
       >
         <div class="max-w-xl text-center md:text-left">
           <p
@@ -62,22 +68,7 @@ const features = [
             Depois, transforme tudo em um card para compartilhar.
           </p>
 
-          <div
-            class="mt-8 flex flex-col items-center gap-3 sm:flex-row md:justify-start"
-          >
-            <a
-              href="/auth/spotify"
-              class="hotten-button hotten-button--primary w-full px-6 py-3 text-center sm:w-auto"
-            >
-              Entrar com Spotify
-            </a>
-            <NuxtLink
-              to="/demo"
-              class="hotten-button hotten-button--secondary w-full px-6 py-3 text-center sm:w-auto"
-            >
-              Ver demonstração
-            </NuxtLink>
-          </div>
+          <LandingCta class="mt-8 md:justify-start" />
 
           <p class="mt-4 text-xs text-subtle">
             O app ainda está em modo de desenvolvimento no Spotify: por
@@ -105,13 +96,11 @@ const features = [
           />
         </CardPreview>
       </div>
-    </div>
+    </UiContainer>
   </section>
 
-  <div class="mx-auto max-w-6xl px-4">
-    <!-- Como funciona -->
-    <section class="border-t border-line py-16">
-      <h2 class="text-center text-3xl font-bold">Como funciona</h2>
+  <UiContainer>
+    <LandingSection title="Como funciona">
       <ol class="mt-10 grid gap-6 md:grid-cols-3">
         <li
           v-for="(step, i) in steps"
@@ -127,11 +116,9 @@ const features = [
           <p class="mt-2 text-muted">{{ step.text }}</p>
         </li>
       </ol>
-    </section>
+    </LandingSection>
 
-    <!-- Funcionalidades -->
-    <section class="border-t border-line py-16">
-      <h2 class="text-center text-3xl font-bold">O que você encontra</h2>
+    <LandingSection title="O que você encontra">
       <div class="mt-10 grid gap-6 md:grid-cols-3">
         <div
           v-for="feature in features"
@@ -147,27 +134,10 @@ const features = [
           <p class="mt-2 text-muted">{{ feature.text }}</p>
         </div>
       </div>
-    </section>
+    </LandingSection>
 
-    <!-- Chamada final -->
-    <section class="border-t border-line py-16 text-center">
-      <h2 class="text-3xl font-bold">Pronto para ver a sua?</h2>
-      <div
-        class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
-      >
-        <a
-          href="/auth/spotify"
-          class="hotten-button hotten-button--primary w-full px-6 py-3 sm:w-auto"
-        >
-          Entrar com Spotify
-        </a>
-        <NuxtLink
-          to="/demo"
-          class="w-full rounded-full border border-line px-6 py-3 font-semibold hover:border-brand-violet hover:bg-raised sm:w-auto"
-        >
-          Ver demonstração
-        </NuxtLink>
-      </div>
-    </section>
-  </div>
+    <LandingSection title="Pronto para ver a sua?">
+      <LandingCta class="mt-8 justify-center" />
+    </LandingSection>
+  </UiContainer>
 </template>

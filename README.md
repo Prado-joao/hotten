@@ -47,6 +47,16 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
   | `*-brand-violet`, `*-brand-magenta`, `*-brand-orange` | `--hotten-violet` etc. | Destaques |
 
   As classes leem as variáveis CSS, então não aceitam o modificador de opacidade (`bg-surface/50`).
+- **Temas escuro e claro.** O escuro é o padrão. O claro vale quando o `<html>` tem `data-theme="light"` e só troca os valores dos tokens, então as classes acima funcionam nos dois temas sem mudança. Regras:
+  - O gradiente é o mesmo nos dois temas; só o texto sobre ele muda. Texto sobre o gradiente ou sobre um destaque sólido usa `--hotten-on-accent` (`#07060B` no escuro, branco no claro), nunca `--hotten-bg`.
+  - Magenta e laranja em texto usam `--hotten-magenta-text` e `--hotten-orange-text`, que no tema claro são mais escuros para manter o contraste mínimo (WCAG AA). As classes `hotten-text-magenta`, `hotten-text-orange` e `hotten-error` já fazem isso.
+  - `.hotten-theme-dark` fixa o tema escuro num trecho da página. O `ShareCard`, o `FavoritesCard` e o letreiro animado (`GlowingWordmark`) usam essa classe, para a imagem exportada e o Hero saírem iguais em qualquer tema.
+  - `.hotten-show-dark` e `.hotten-show-light` mostram um elemento só em um dos temas (ex.: os ícones de lua e sol do botão de tema).
+  - Variantes do Tailwind: `light:` aplica a classe só no tema claro, e `dark:` só no escuro. As duas seguem o botão de tema (`data-theme`), não a preferência do sistema operacional.
+  - Logo da navbar: o ícone é igual nos dois temas. A palavra é o componente `HottenWordmark.vue` (SVG embutido com `fill="currentColor"`), e a cor vem da classe `hotten-logo` do link: `#F5F0FF` no escuro e `#07060B` no claro.
+  - Hero da home: continua escuro nos dois temas e é um painel com cantos arredondados (`rounded-3xl`). No claro, ele perde o degradê que o funde com a página.
+  - Container: a navbar e o conteúdo de todas as páginas (home, retrospectiva, Monte seu card e Compartilhar) usam o mesmo wrapper (`mx-auto max-w-7xl px-6 md:px-8`), para o conteúdo começar na mesma linha do logo. Use esse wrapper em páginas novas.
+  - Barras de rolagem: a da página segue o tema; listas e menus roláveis usam a classe `hotten-scroll` para ter a mesma barra.
 - [public/brand/hotten-icon.svg](public/brand/hotten-icon.svg) é o ícone vetorial-matriz, com cantos arredondados. As versões raster ficam em `hotten-icon-1024.png`, `apple-touch-icon.png` (180 px), `favicon-64.png`, `favicon-32.png` e `favicon-16.png`; [public/favicon.ico](public/favicon.ico) reúne 16, 32 e 64 px.
 - Os lockups horizontais e empilhados, escuros, claros e monocromáticos também ficam em `public/brand/`. O horizontal monocromático exibe apenas o wordmark, sem o símbolo.
 - [public/site.webmanifest](public/site.webmanifest) e o `head` do Nuxt apontam para esses tamanhos e definem o tema escuro da aplicação.
@@ -58,9 +68,11 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
 
 - Login com Spotify (OAuth) com os escopos `user-read-email` e `user-top-read`
 - Sessão do usuário com nome e foto de perfil
-- Navbar fixa em todas as páginas: lockup horizontal estático da marca à esquerda (24 px no celular, 32 px em telas maiores) e, à direita, o link "Monte seu card" e "Entrar com Spotify" ou a foto do usuário com menu
+- Navbar fixa em todas as páginas: lockup horizontal estático da marca à esquerda (24 px no celular, 32 px em telas maiores) e, à direita, o link "Monte seu card", o botão de tema (lua/sol) e "Entrar com Spotify" ou a foto do usuário com menu
 - Página de apresentação para quem não está logado: wordmark animado "Hotten" somente no Hero (veja [Wordmark animado](#wordmark-animado)), prévia do card, "Como funciona" em 3 passos, funcionalidades e botões de acesso
 - Identidade visual centralizada em `assets/css/hotten-theme.css`, com paleta escura violeta/magenta/laranja, fontes de interface, botões, abas, cards e regras de contraste
+- Rodapé em todas as páginas (layout padrão): "Feito por João Prado", com link para o GitHub, e a linha "Dados de música fornecidos por Spotify e Deezer."
+- **Modo claro**: o botão de lua/sol da navbar alterna entre o tema escuro (padrão) e o claro. A escolha fica salva no navegador (`localStorage`) e um script no `<head>` a aplica antes da primeira pintura, sem piscar. Os cards exportados como imagem continuam escuros
 - Ícones de interface em traço fino da coleção Lucide por `@nuxt/icon`; ícone, lockups e favicons da marca ficam em `public/brand/`
 - **Monte seu card** (`/montar`, sem login): escolha um tipo (álbuns, músicas ou artistas), busque no Deezer, monte uma lista de até 10 itens sem repetição, reordene (o 1º é o favorito), edite o título e baixe ou compartilhe o card. A montagem fica só na tela: recarregar a página começa do zero. Busca por [Deezer](https://www.deezer.com)
 - **Modo demonstração** (`/demo` e `/demo/compartilhar`): a retrospectiva e o card com dados fictícios fixos e imagens geradas, sem login e sem chamar o Spotify. Nessas rotas a navbar ignora a sessão real e mostra o avatar genérico do "Visitante" com o botão "Entrar com Spotify"
@@ -146,33 +158,64 @@ hotten/
 │   │   └── demo/
 │   │       ├── index.vue       # /demo: retrospectiva com dados de exemplo
 │   │       └── compartilhar.vue # /demo/compartilhar: card com dados de exemplo
-│   ├── components/
-│   │   ├── AppLanding.vue      # Página de apresentação
-│   │   ├── AppNavbar.vue       # Navbar fixa, menu do usuário e faixa do modo demonstração
-│   │   ├── CardExportActions.vue # Botões "Baixar imagem" e "Compartilhar" de um card
-│   │   ├── CardPreview.vue     # Prévia reduzida de um card no tamanho real
-│   │   ├── ConfirmDialog.vue   # Modal de confirmação centralizada (montada no layout)
-│   │   ├── FavoritesCard.vue   # Card do Monte seu card (nº 1 em destaque e lista)
-│   │   ├── GlowingWordmark.vue # Wordmark animado da apresentação (canvas)
-│   │   ├── OptionTabs.vue      # Abas de opção (período, formato)
-│   │   ├── RankCard.vue        # Card de um item do ranking (altura fixa)
-│   │   ├── Recap.vue           # Retrospectiva: cabeçalho, abas de período e listas de artistas, músicas e álbuns
-│   │   ├── SearchCombobox.vue  # Campo de busca com resultados em dropdown (combobox acessível)
-│   │   ├── ShareCard.vue       # Card de compartilhamento no tamanho real da imagem
-│   │   └── ShareStudio.vue     # Tela de compartilhamento: prévia, opções, baixar e compartilhar
+│   ├── components/             # Auto-importados; a pasta só organiza (pathPrefix: false)
+│   │   ├── app/                # Moldura do app, usada em todas as páginas
+│   │   │   ├── AppNavbar.vue   # Navbar fixa, menu do usuário e faixa do modo demonstração
+│   │   │   ├── AppFooter.vue   # Rodapé com autoria e fontes dos dados
+│   │   │   ├── ConfirmDialog.vue # Modal de confirmação (montada uma vez no layout)
+│   │   │   ├── HottenWordmark.vue # Palavra "Hotten" em SVG embutido; a cor vem do elemento pai
+│   │   │   ├── SpotifyLoginButton.vue # Botão "Entrar com Spotify" (navegação para /auth/spotify)
+│   │   │   └── ThemeToggle.vue # Botão que alterna entre os modos escuro e claro
+│   │   ├── ui/                 # Peças genéricas da identidade visual (prefixo Ui)
+│   │   │   ├── UiButton.vue    # Botão ou link: variante (primary, secondary, text) e tamanho (sm, md, lg)
+│   │   │   ├── UiContainer.vue # Container padrão das páginas (mx-auto max-w-7xl px-6 md:px-8)
+│   │   │   ├── UiField.vue     # Rótulo + controle empilhados
+│   │   │   ├── UiIconButton.vue # Botão redondo só com ícone (aria-label obrigatório)
+│   │   │   ├── UiPageHeader.vue # Título da página, descrição e ações
+│   │   │   ├── UiTabs.vue      # Abas de opção (período, formato, tipo)
+│   │   │   └── UiThumb.vue     # Imagem com reserva quando falta ou não carrega
+│   │   ├── landing/            # Página de apresentação (deslogado)
+│   │   │   ├── LandingPage.vue # Hero, destaque, "Como funciona", funcionalidades e chamada final
+│   │   │   ├── LandingSection.vue # Seção com divisor e título centralizado
+│   │   │   ├── LandingCta.vue  # Par "Entrar com Spotify" + "Ver demonstração"
+│   │   │   └── GlowingWordmark.vue # Wordmark animado do Hero (canvas)
+│   │   ├── recap/              # Retrospectiva
+│   │   │   ├── Recap.vue       # Tela da retrospectiva: cabeçalho, abas de período e rankings
+│   │   │   ├── RankList.vue    # Coluna de ranking (título + lista de RankCard)
+│   │   │   ├── RankCard.vue    # Card de um item do ranking (altura fixa)
+│   │   │   └── RecapDataState.vue # Carregando / erro / conteúdo dos dados da retrospectiva
+│   │   ├── card/               # Cards exportados como imagem e a tela de exportação
+│   │   │   ├── ShareCard.vue   # Card da retrospectiva no tamanho real da imagem
+│   │   │   ├── FavoritesCard.vue # Card do Monte seu card (nº 1 em destaque e lista)
+│   │   │   ├── CardFrame.vue   # Moldura comum: tamanho do formato, fundo, tema escuro e rodapé da marca
+│   │   │   ├── CardLabel.vue   # Rótulo de seção dos cards ("Top artistas", "Nº 1")
+│   │   │   ├── CardRankRow.vue # Linha numerada dos cards (posição, capa, título, subtítulo)
+│   │   │   ├── CardPreview.vue # Prévia reduzida de um card no tamanho real
+│   │   │   ├── CardExportPanel.vue # Formato, "Baixar imagem" e "Compartilhar"
+│   │   │   └── ShareStudio.vue # Tela de compartilhamento (/compartilhar e /demo/compartilhar)
+│   │   └── builder/            # Monte seu card
+│   │       ├── SearchCombobox.vue # Campo de busca com resultados em dropdown (combobox acessível)
+│   │       └── FavoriteListItem.vue # Item da lista: posição, capa, nome, subir, descer e remover
 │   ├── composables/
 │   │   ├── use-card-builder.ts # useCardBuilder: estado do Monte seu card (tipo, itens, título, formato; só em memória)
 │   │   ├── use-card-export.ts  # useCardExport: gerar, baixar e compartilhar o PNG de um card
+│   │   ├── use-card-search.ts  # useCardSearch: busca no Deezer com espera e cancelamento; MIN_QUERY_LENGTH
+│   │   ├── use-card-studio.ts  # useCardStudio: liga o <CardPreview ref="preview"> ao useCardExport
 │   │   ├── use-confirm-dialog.ts # useConfirmDialog: abre a modal de confirmação e devolve a resposta
-│   │   └── use-recap-data.ts   # useRecapData: dados reais ou do demo; useDemoMode
+│   │   ├── use-recap-data.ts   # useRecapData: dados reais ou do demo; useDemoMode
+│   │   ├── use-theme.ts        # useTheme: tema atual (escuro/claro), alternar e salvar a escolha
+│   │   └── use-updated-label.ts # useUpdatedLabel: texto "Atualizado há X minutos"
 │   ├── middleware/
 │   │   └── auth.ts             # Exige login; sem sessão, redireciona para /
 │   └── utils/
 │       ├── brand-font.ts       # BRAND_FONT: fonte da marca (família, peso e reserva)
 │       ├── card-types.ts       # CARD_TYPES: tipos do Monte seu card (rótulo, título padrão)
 │       ├── glow-ribbons.ts     # createGlowRibbons: efeito de faixas de luz em canvas 2D
-│       ├── periods.ts          # PERIODS: períodos com rótulo da aba e texto por extenso
-│       └── share-formats.ts    # SHARE_FORMATS: formatos do card (stories e quadrado)
+│       ├── format-fans.ts      # formatFans: número de fãs por extenso ("1,2 mi de fãs")
+│       ├── periods.ts          # PERIODS e getPeriod: períodos com rótulo da aba e texto por extenso
+│       ├── share-formats.ts    # SHARE_FORMATS e getShareFormat: formatos do card (stories e quadrado)
+│       ├── slugify.ts          # slugify: texto em slug para nomes de arquivo
+│       └── theme.ts            # Theme, THEME_COLORS e o script do <head> que aplica o tema salvo
 ├── server/
 │   ├── api/
 │   │   ├── image.get.ts        # GET /api/image: proxy das imagens do Spotify e do Deezer
@@ -214,7 +257,12 @@ hotten/
 - **`app/composables/`**: composables auto-importados. O `useRecapData()` devolve os dados da retrospectiva (usuário, rankings, estado de carregamento e a função "Atualizar"): nas rotas sob `/demo` usa os dados fixos de `shared/utils/demo-data.ts`, e nas demais busca `/api/top`. Assim `Recap.vue` e `ShareStudio.vue` são os mesmos nas duas versões. O `useCardBuilder()` guarda o estado do Monte seu card, e o `useCardExport()` gera o PNG de qualquer card e cuida de "Baixar imagem" e "Compartilhar" (usado em `/compartilhar` e `/montar`).
 - **`app/middleware/`**: middlewares de rota. O `auth` é usado com `definePageMeta({ middleware: "auth" })` nas páginas que exigem login.
 - **`app/utils/`**: constantes e funções do frontend, auto-importadas pelo Nuxt.
-- **`app/components/`**: componentes Vue auto-importados pelo Nuxt. O `Recap.vue` (a tela da retrospectiva) tem o cabeçalho com o botão "Compartilhar card", carrega os dados uma vez com `useRecapData()`, troca de período só no front e exibe os rankings, com estados de carregamento e erro. Também mostra há quanto tempo os dados foram buscados e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` é o card usado nas três listas: tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho. O `OptionTabs.vue` é o seletor em abas usado no período e no formato. O `ShareCard.vue` é o card de compartilhamento: é renderizado no tamanho real (1080 px de largura) e as telas só o reduzem com `transform: scale`. O `ShareStudio.vue` é a tela de compartilhamento usada em `/compartilhar` e `/demo/compartilhar`. O `AppNavbar.vue` é a navbar, e o `AppLanding.vue`, a página de apresentação. O `GlowingWordmark.vue` é o wordmark animado do Hero da apresentação. O `CardPreview.vue` mostra um card reduzido, escalado para caber na largura disponível (até um máximo), e expõe o elemento no tamanho real para gerar a imagem; o `CardExportActions.vue` tem os botões de baixar e compartilhar; o `FavoritesCard.vue` é o card do Monte seu card; o `SearchCombobox.vue` é o campo de busca com os resultados em dropdown. O `ConfirmDialog.vue` é a modal de confirmação: fica montada uma vez no layout e abre quando alguém chama `useConfirmDialog().confirm({ title, message })`, que devolve uma promessa com `true` ou `false`. Use no lugar do `window.confirm`.
+- **`app/components/`**: componentes Vue auto-importados pelo Nuxt, em pastas por assunto. Com `pathPrefix: false` (no [nuxt.config.ts](nuxt.config.ts)), a pasta só organiza: o nome do componente é o nome do arquivo (`ui/UiButton.vue` → `<UiButton>`).
+  - **Antes de escrever marcação nova, use as peças de `ui/`:** `UiContainer` (largura e margens da página), `UiButton` (todo botão ou link com cara de botão), `UiIconButton`, `UiField`, `UiTabs`, `UiThumb` (toda capa, foto ou avatar) e `UiPageHeader`. Se um trecho de marcação aparece em dois lugares, ele vira componente.
+  - `Recap.vue` é a tela da retrospectiva: carrega os dados uma vez com `useRecapData()`, troca de período só no front e monta as três colunas com `RankList`. Também mostra há quanto tempo os dados foram buscados (`useUpdatedLabel`) e o botão "Atualizar" (`/api/top?refresh=true`), que mantém os dados antigos na tela até os novos chegarem. O `RankCard.vue` tem altura fixa e trunca textos longos (o texto completo aparece ao passar o mouse), para que todos os cards fiquem do mesmo tamanho. O `RecapDataState` mostra "Carregando..." ou o erro, e o conteúdo quando os dados chegam.
+  - `ShareCard.vue` e `FavoritesCard.vue` são renderizados no tamanho real (1080 px de largura), e as telas só os reduzem com `transform: scale`. Os dois usam o `CardFrame` (tamanho, fundo, tema escuro fixo e rodapé da marca), o `CardLabel` e o `CardRankRow`. As imagens usam `UiThumb` com `crossorigin`, exigido pela geração do PNG.
+  - `CardPreview.vue` mostra um card reduzido, escalado para caber na largura disponível (até um máximo), e expõe o elemento no tamanho real para gerar a imagem. Nas páginas, o `useCardStudio(format, { fileName, key, shareTitle })` liga o `<CardPreview ref="preview">` ao `useCardExport` e devolve `size` e `exporter`, que vão para o `CardExportPanel` (formato, baixar e compartilhar). O `ShareStudio.vue` é a tela de compartilhamento usada em `/compartilhar` e `/demo/compartilhar`.
+  - `ConfirmDialog.vue` fica montada uma vez no layout e abre quando alguém chama `useConfirmDialog().confirm({ title, message })`, que devolve uma promessa com `true` ou `false`. Use no lugar do `window.confirm`.
 - **`server/api/`**: endpoints de API do Nitro. Cada arquivo vira uma rota sob `/api`, e o sufixo `.get.ts` define o método HTTP.
 - **`server/routes/auth/`**: rotas do servidor fora do prefixo `/api`. Aqui ficam os handlers OAuth, como `/auth/spotify`.
 - **`server/utils/`**: funções auto-importadas pelo Nitro em todo o servidor. O `getSpotifyToken(event)` devolve o access token da sessão e o renova com o refresh token quando está expirado. O `cacheKeyPart(valor)` transforma valores livres (ID de usuário, termo de busca) em chaves de cache seguras. O `rankAlbums(tracks, options)` é uma função pura que calcula o top de álbuns (veja [Como o top de álbuns é calculado](#como-o-top-de-álbuns-é-calculado)).
@@ -269,7 +317,7 @@ Para trocar a fonte da marca, mude só o `BRAND_FONT` (e reinicie o `pnpm dev`, 
 
 ## Wordmark animado
 
-O Hero da página de apresentação é o único lugar que renderiza este efeito em canvas 2D: a palavra "Hotten" na fonte da marca com um brilho que "respira", e faixas de luz que descem da base de cada perna das letras e se abrem em leque até a borda inferior. A lógica fica em [app/utils/glow-ribbons.ts](app/utils/glow-ribbons.ts) e o componente em [app/components/GlowingWordmark.vue](app/components/GlowingWordmark.vue).
+O Hero da página de apresentação é o único lugar que renderiza este efeito em canvas 2D: a palavra "Hotten" na fonte da marca com um brilho que "respira", e faixas de luz que descem da base de cada perna das letras e se abrem em leque até a borda inferior. A lógica fica em [app/utils/glow-ribbons.ts](app/utils/glow-ribbons.ts) e o componente em [app/components/GlowingWordmark.vue](app/components/landing/GlowingWordmark.vue).
 
 ```vue
 <GlowingWordmark text="Hotten" :scale="1" :spread="1" :intensity="1" />

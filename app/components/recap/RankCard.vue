@@ -26,14 +26,12 @@ defineProps<{
       {{ rank }}
     </span>
 
-    <img
-      v-if="image"
+    <UiThumb
       :src="image"
       :alt="title"
-      class="h-14 w-14 shrink-0 object-cover"
+      class="h-14 w-14"
       :class="roundImage ? 'rounded-full' : 'rounded-md'"
     />
-    <div v-else class="h-14 w-14 shrink-0 rounded-md bg-raised" />
 
     <div class="min-w-0 flex-1 leading-tight">
       <p class="truncate font-semibold" :title="title">{{ title }}</p>

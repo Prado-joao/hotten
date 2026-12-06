@@ -43,22 +43,13 @@ function onBackdropClick(event: MouseEvent) {
         {{ pending.message }}
       </p>
       <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <button
-          type="button"
-          class="hotten-button hotten-button--secondary px-5 py-2.5"
-          @click="settle(false)"
-        >
+        <UiButton variant="secondary" @click="settle(false)">
           {{ pending.cancelLabel ?? "Cancelar" }}
-        </button>
+        </UiButton>
         <!-- autofocus: Enter confirma, como no confirm nativo -->
-        <button
-          type="button"
-          autofocus
-          class="hotten-button hotten-button--primary px-5 py-2.5"
-          @click="settle(true)"
-        >
+        <UiButton autofocus @click="settle(true)">
           {{ pending.confirmLabel ?? "Continuar" }}
-        </button>
+        </UiButton>
       </div>
     </div>
   </dialog>

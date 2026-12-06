@@ -35,12 +35,10 @@ async function logout() {
   <header
     class="hotten-navbar sticky top-0 z-50 border-b backdrop-blur-md"
   >
-    <nav
-      class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4"
-    >
+    <UiContainer as="nav" class="flex h-16 items-center justify-between gap-4">
       <NuxtLink
         to="/"
-        class="flex items-center gap-2"
+        class="hotten-logo flex items-center gap-2"
       >
         <img
           src="/brand/hotten-icon.svg"
@@ -49,13 +47,8 @@ async function logout() {
           height="32"
           class="h-6 w-6 sm:h-8 sm:w-8"
         />
-        <img
-          src="/brand/hotten-wordmark.svg"
-          alt="Hotten"
-          width="136"
-          height="32"
-          class="h-6 w-auto sm:h-8"
-        />
+        <!-- A cor da palavra vem do link (fill="currentColor") -->
+        <HottenWordmark class="h-6 w-auto sm:h-8" />
       </NuxtLink>
 
       <div class="flex items-center gap-3 sm:gap-5">
@@ -68,6 +61,8 @@ async function logout() {
           <span class="hidden sm:inline">Monte seu card</span>
         </NuxtLink>
 
+        <ThemeToggle />
+
         <!-- Nas rotas de demo a sessão real nunca aparece: só o "Visitante" -->
         <div v-if="!demo && loggedIn && user" ref="menuRoot" class="relative">
           <button
@@ -78,20 +73,15 @@ async function logout() {
             aria-label="Abrir menu do usuário"
             @click="menuOpen = !menuOpen"
           >
-            <img
-              v-if="user.avatar"
+            <UiThumb
               :src="user.avatar"
-              alt=""
               width="36"
               height="36"
-              class="h-9 w-9 shrink-0 rounded-full object-cover"
-            />
-            <span
-              v-else
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised font-bold hotten-text-violet"
+              class="h-9 w-9 rounded-full"
+              fallback-class="flex items-center justify-center font-bold hotten-text-violet"
             >
               {{ user.name.charAt(0).toUpperCase() }}
-            </span>
+            </UiThumb>
             <Icon
               name="lucide:chevron-down"
               class="mr-1 h-4 w-4 text-muted transition-transform"
@@ -128,24 +118,21 @@ async function logout() {
         </div>
 
         <div v-else class="flex items-center gap-3">
-          <img
+          <UiThumb
             v-if="demo && DEMO_USER.avatar"
             :src="DEMO_USER.avatar"
             :alt="DEMO_USER.name"
             :title="DEMO_USER.name"
             width="36"
             height="36"
-            class="h-9 w-9 shrink-0 rounded-full object-cover"
+            class="h-9 w-9 rounded-full"
           />
-          <a
-            href="/auth/spotify"
-            class="hotten-button hotten-button--primary px-4 py-2 text-sm"
-          >
+          <SpotifyLoginButton size="sm">
             Entrar<span class="hidden sm:inline"> com Spotify</span>
-          </a>
+          </SpotifyLoginButton>
         </div>
       </div>
-    </nav>
+    </UiContainer>
 
     <!-- Faixa do modo demonstração -->
     <div

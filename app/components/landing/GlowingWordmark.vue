@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="glowing-wordmark relative w-full overflow-hidden"
+    class="glowing-wordmark hotten-theme-dark relative mt-4 overflow-hidden rounded-3xl"
     :style="{ backgroundColor: 'var(--hotten-bg)' }"
   >
     <!-- Texto para leitores de tela e buscadores; na tela, quem desenha é o canvas -->
@@ -84,9 +84,12 @@ onBeforeUnmount(() => {
       />
     </ClientOnly>
 
-    <!-- Funde a borda inferior com o fundo da página -->
+    <!--
+      Funde a borda inferior com o fundo da página no tema escuro. No claro a
+      borda arredondada do painel já faz a separação.
+    -->
     <div
-      class="hotten-glow-fade pointer-events-none absolute inset-x-0 bottom-0 h-24"
+      class="hotten-glow-fade pointer-events-none absolute inset-x-0 bottom-0 h-24 light:hidden"
     />
   </div>
 </template>

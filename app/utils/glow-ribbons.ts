@@ -80,8 +80,10 @@ interface HottenPalette {
   layers: readonly Layer[];
 }
 
-function readHottenPalette(): HottenPalette {
-  const styles = getComputedStyle(document.documentElement);
+// Lê os tokens do próprio canvas, para respeitar um tema fixado no trecho
+// (ex.: .hotten-theme-dark no letreiro da home).
+function readHottenPalette(element: Element): HottenPalette {
+  const styles = getComputedStyle(element);
   const readColor = (token: string): Rgb => {
     const value = styles.getPropertyValue(token).trim();
     const match = /^#([\da-f]{6})$/i.exec(value);
@@ -239,7 +241,7 @@ export function createGlowRibbons(
   initial: GlowRibbonsOptions,
 ): GlowRibbons {
   const options = { ...initial };
-  const palette = readHottenPalette();
+  const palette = readHottenPalette(canvas);
   const ctx = create2d(canvas);
   const buffer = document.createElement("canvas");
   const bctx = create2d(buffer);
