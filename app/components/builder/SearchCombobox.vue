@@ -307,7 +307,7 @@ onBeforeUnmount(() => {
     <!-- Dropdown sobreposto: não empurra o resto da página -->
     <div
       v-show="open"
-      class="absolute inset-x-0 top-full z-30 mt-2 flex max-h-[50vh] flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl shadow-black/60 sm:max-h-80"
+      class="absolute inset-x-0 top-full z-30 mt-2 flex max-h-[50vh] flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[0_25px_50px_-12px_var(--hotten-shadow)] sm:max-h-80"
       :style="maxHeight ? { maxHeight: `${maxHeight}px` } : undefined"
     >
       <div
@@ -322,14 +322,12 @@ onBeforeUnmount(() => {
             <span class="text-subtle">↑ ↓ para escolher, Enter para adicionar</span>
           </template>
         </p>
-        <button
-          type="button"
-          class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-fg"
-          aria-label="Fechar resultados"
+        <UiIconButton
+          icon="lucide:x"
+          size="sm"
+          label="Fechar resultados"
           @click="closeAndFocus"
-        >
-          <Icon name="lucide:x" class="h-4 w-4" aria-hidden="true" />
-        </button>
+        />
       </div>
 
       <ul
@@ -337,7 +335,7 @@ onBeforeUnmount(() => {
         ref="listbox"
         role="listbox"
         aria-label="Resultados da busca"
-        class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1"
+        class="hotten-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-1"
       >
         <li
           v-for="(result, i) in results"
@@ -355,16 +353,13 @@ onBeforeUnmount(() => {
           @mouseenter="active = i"
           @click="toggle(result)"
         >
-          <img
-            v-if="result.image"
+          <UiThumb
             :src="result.image"
-            alt=""
             width="44"
             height="44"
-            class="h-11 w-11 shrink-0 object-cover"
+            class="h-11 w-11"
             :class="type === 'artist' ? 'rounded-full' : 'rounded-md'"
           />
-          <div v-else class="h-11 w-11 shrink-0 rounded-md bg-raised" />
           <div class="min-w-0 flex-1">
             <p class="truncate font-semibold">{{ result.name }}</p>
             <p v-if="result.subtitle" class="truncate text-sm text-muted">

@@ -2,6 +2,9 @@ import type { Config, PluginAPI } from "tailwindcss/types/config";
 import { BRAND_FONT, BRAND_FONT_STACK } from "./app/utils/brand-font";
 
 export default {
+  // `dark:` segue o tema escolhido no botão (data-theme no <html>), não o
+  // sistema operacional. O par `light:` vem do plugin abaixo.
+  darkMode: ["variant", ':root:not([data-theme="light"]) &'],
   theme: {
     extend: {
       fontFamily: {
@@ -21,12 +24,18 @@ export default {
         brand: {
           violet: "var(--hotten-violet)",
           magenta: "var(--hotten-magenta)",
+          // Magenta para texto: mais escuro no tema claro (contraste AA).
+          "magenta-text": "var(--hotten-magenta-text)",
           orange: "var(--hotten-orange)",
         },
       },
     },
   },
   plugins: [
+    // `light:`: aplica a classe só no tema claro (<html data-theme="light">).
+    ({ addVariant }: PluginAPI) => {
+      addVariant("light", ':root[data-theme="light"] &');
+    },
     // `font-brand`: família e peso da marca juntos, para não somar a um
     // `font-bold` e gerar negrito sintético.
     ({ addUtilities }: PluginAPI) => {

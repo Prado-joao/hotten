@@ -14,9 +14,24 @@
  *   grandes áreas nem em texto corrido.
  * --hotten-gradient-primary: gradiente violeta-magenta-laranja para ações
  *   primárias, item nº 1 e superfícies de destaque.
+ * --hotten-on-accent: texto sobre o gradiente e sobre os destaques sólidos;
+ *   o gradiente é o mesmo nos dois temas, só o texto muda (#07060B no
+ *   escuro, branco no claro).
+ * --hotten-magenta-text, --hotten-orange-text: magenta e laranja para texto;
+ *   no tema claro são mais escuros, para manter o contraste mínimo (WCAG AA).
+ * --hotten-page-bg: fundo da página, mesmo dentro de um trecho .hotten-theme-dark
+ *   (usado no degradê que funde o trecho escuro com a página).
+ *
+ * Temas:
+ * - Escuro (padrão): :root e qualquer elemento com .hotten-theme-dark.
+ * - Claro: <html data-theme="light">, ligado pelo ThemeToggle.
+ * - .hotten-theme-dark fixa o tema escuro num trecho da página. Os cards
+ *   exportados como imagem e o letreiro da home usam essa classe, para saírem
+ *   iguais em qualquer tema.
  */
 
-:root {
+:root,
+.hotten-theme-dark {
   color-scheme: dark;
 
   --hotten-bg: #07060B;
@@ -30,11 +45,40 @@
   --hotten-violet: #8600FF;
   --hotten-magenta: #FF00FF;
   --hotten-orange: #FF7100;
+  --hotten-magenta-text: var(--hotten-magenta);
+  --hotten-orange-text: var(--hotten-orange);
+  --hotten-on-accent: #07060B;
+
+  --hotten-gradient-text-shadow: 0 1px 3px rgba(7, 6, 11, 0.75);
+  --hotten-shadow: rgb(0 0 0 / 0.6);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --hotten-bg: #F7F4FC;
+  --hotten-surface: #FFFFFF;
+  --hotten-border: #DDD3EA;
+
+  --hotten-text-primary: #14111C;
+  --hotten-text-secondary: #5B5068;
+  --hotten-text-subtle: color-mix(in srgb, var(--hotten-text-secondary) 80%, transparent);
+
+  --hotten-magenta-text: #B000B0;
+  --hotten-orange-text: #B34A00;
+  --hotten-on-accent: #FFFFFF;
+
+  --hotten-gradient-text-shadow: 0 1px 3px rgba(7, 6, 11, 0.35);
+  --hotten-shadow: rgb(20 17 28 / 0.18);
+}
+
+:root {
+  /* Calculado no :root, segue com o valor da página dentro de .hotten-theme-dark. */
+  --hotten-page-bg: var(--hotten-bg);
+
   --hotten-yellow-spark: #EFFF00;
   --hotten-gradient-primary:
     linear-gradient(135deg, #8600FF 0%, #FF00FF 50%, #FF7100 100%);
-
-  --hotten-gradient-text-shadow: 0 1px 3px rgba(7, 6, 11, 0.75);
 
   --hotten-font-heading: "Space Grotesk", sans-serif;
   --hotten-font-body: "Inter", sans-serif;
@@ -102,7 +146,7 @@ small,
 }
 
 .hotten-gradient-text-dark {
-  color: var(--hotten-bg);
+  color: #07060B;
   font-weight: 700;
 }
 
@@ -143,15 +187,15 @@ small,
 }
 
 .hotten-text-magenta {
-  color: var(--hotten-magenta);
+  color: var(--hotten-magenta-text);
 }
 
 .hotten-text-orange {
-  color: var(--hotten-orange);
+  color: var(--hotten-orange-text);
 }
 
 .hotten-gradient {
-  background: var(--hotten-gradient-primary);
+  background: var(--hotten-gradient-primary) border-box;
 }
 
 .hotten-button {
@@ -167,8 +211,8 @@ small,
 
 .hotten-button--primary {
   border: 1px solid transparent;
-  background: var(--hotten-gradient-primary);
-  color: var(--hotten-bg);
+  background: var(--hotten-gradient-primary) border-box;
+  color: var(--hotten-on-accent);
 }
 
 .hotten-button--primary:hover:not(:disabled) {
@@ -176,15 +220,15 @@ small,
 }
 
 .hotten-gradient-word {
-  background: var(--hotten-gradient-primary);
+  background: var(--hotten-gradient-primary) border-box;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
 
 .hotten-step-number {
-  background: var(--hotten-gradient-primary);
-  color: var(--hotten-bg);
+  background: var(--hotten-gradient-primary) border-box;
+  color: var(--hotten-on-accent);
 }
 
 .hotten-navbar {
@@ -205,7 +249,7 @@ small,
 }
 
 .hotten-glow-fade {
-  background: linear-gradient(to bottom, transparent, var(--hotten-bg));
+  background: linear-gradient(to bottom, transparent, var(--hotten-page-bg));
 }
 
 .hotten-button--secondary {
@@ -260,8 +304,8 @@ small,
 }
 
 .hotten-tab[aria-selected="true"] {
-  background: var(--hotten-gradient-primary);
-  color: var(--hotten-bg);
+  background: var(--hotten-gradient-primary) border-box;
+  color: var(--hotten-on-accent);
   font-weight: 700;
 }
 
@@ -304,8 +348,8 @@ small,
 
 .hotten-rank-first {
   align-items: center;
-  background: var(--hotten-gradient-primary);
-  color: var(--hotten-bg);
+  background: var(--hotten-gradient-primary) border-box;
+  color: var(--hotten-on-accent);
   display: inline-flex;
   font-family: var(--hotten-font-heading);
   font-size: 24px;
@@ -333,8 +377,44 @@ small,
   outline-offset: 1px;
 }
 
+/*
+ * Barra de rolagem fina no tom da paleta: vale para a página (html) e para
+ * listas e menus roláveis (.hotten-scroll).
+ */
+html,
+.hotten-scroll {
+  scrollbar-color: var(--hotten-border) transparent;
+  scrollbar-width: thin;
+}
+
+html::-webkit-scrollbar,
+.hotten-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+html::-webkit-scrollbar-track,
+.hotten-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+.hotten-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--hotten-radius-full);
+  background: var(--hotten-border) padding-box;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+.hotten-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--hotten-violet) padding-box;
+}
+
+.hotten-scroll:hover {
+  scrollbar-color: color-mix(in srgb, var(--hotten-violet) 60%, var(--hotten-border)) transparent;
+}
+
 .hotten-error {
-  color: var(--hotten-magenta);
+  color: var(--hotten-magenta-text);
 }
 
 .rounded-xl {
@@ -352,4 +432,19 @@ small,
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Mostra um elemento só no tema escuro ou só no claro (ícones, logos). */
+:root[data-theme="light"] .hotten-show-dark,
+:root:not([data-theme="light"]) .hotten-show-light {
+  display: none;
+}
+
+/* Cor do logo da navbar: a palavra usa fill="currentColor". */
+.hotten-logo {
+  color: #F5F0FF;
+}
+
+:root[data-theme="light"] .hotten-logo {
+  color: #07060B;
 }

@@ -1,8 +1,13 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { BRAND_FONT } from "./app/utils/brand-font";
+import { THEME_COLORS, THEME_INIT_SCRIPT } from "./app/utils/theme";
 
 export default defineNuxtConfig({
   modules: ["@nuxtjs/tailwindcss", "nuxt-auth-utils", "@nuxt/fonts", "@nuxt/icon"],
+  // Componentes em pastas por assunto (app/, ui/, card/...). A pasta só
+  // organiza: o nome do componente é o nome do arquivo (ui/UiButton.vue →
+  // <UiButton>), sem prefixo derivado da pasta.
+  components: [{ path: "~/components", pathPrefix: false }],
   css: ["~~/assets/css/hotten-theme.css"],
   app: {
     head: {
@@ -12,7 +17,7 @@ export default defineNuxtConfig({
           name: "description",
           content: "Os 10 sons mais quentes do seu mês.",
         },
-        { name: "theme-color", content: "#07060B" },
+        { name: "theme-color", content: THEME_COLORS.dark },
       ],
       link: [
         { rel: "icon", href: "/favicon.ico" },
@@ -32,6 +37,8 @@ export default defineNuxtConfig({
         },
         { rel: "manifest", href: "/site.webmanifest" },
       ],
+      // Aplica o tema salvo (claro/escuro) antes da primeira pintura.
+      script: [{ innerHTML: THEME_INIT_SCRIPT, tagPosition: "head" }],
     },
   },
   fonts: {

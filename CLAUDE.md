@@ -15,6 +15,18 @@ Retrospectiva musical do mês com login via Spotify (Nuxt 4, Nitro, Tailwind, nu
 - **Fonte da marca:** use a classe `font-brand` (logo, rodapé dos cards) e, em código, `BRAND_FONT`/`BRAND_FONT_STACK` de `app/utils/brand-font.ts`. Não escreva o nome da fonte em outro lugar nem combine `font-brand` com `font-bold`. Para trocar a fonte, mude só o `BRAND_FONT`.
 - Use `pnpm` (não npm/yarn). O servidor de dev roda em `http://127.0.0.1:3004`.
 
+## Componentes
+
+- Componentes ficam em pastas por assunto dentro de `app/components/`: `app/` (moldura do app), `ui/` (peças genéricas), `landing/`, `recap/`, `card/` e `builder/`. O Nuxt usa `pathPrefix: false`: o nome do componente é o nome do arquivo, sem prefixo da pasta.
+- **Reutilize antes de escrever marcação nova.** Use as peças de `ui/` em vez de repetir classes:
+  - `UiContainer`: largura e margens de toda página (não escreva `mx-auto max-w-7xl px-6 md:px-8` à mão).
+  - `UiButton`: todo botão ou link com cara de botão, inclusive links (`to`, `external`). Não use `hotten-button` direto.
+  - `UiIconButton`: botões redondos só com ícone.
+  - `UiField`: rótulo + controle. `UiTabs`: abas. `UiPageHeader`: título da página.
+  - `UiThumb`: toda capa, foto ou avatar (cuida da reserva quando a imagem falta ou quebra; use `crossorigin` nos cards exportados).
+- Peças genéricas, sem regra de negócio, levam o prefixo `Ui` e ficam em `ui/`. As de um assunto levam o nome do assunto (`CardFrame`, `RankList`, `LandingSection`).
+- Se o mesmo trecho de marcação ou lógica aparece em dois lugares, extraia: marcação vira componente; lógica com estado vira composable (`app/composables/use-*.ts`); função pura vira util (`app/utils/`).
+
 ## Convenção de nomes
 
 Nomes de código em inglês; textos da interface e documentação em português.
@@ -23,7 +35,7 @@ Nomes de código em inglês; textos da interface e documentação em português.
 | --- | --- | --- |
 | Pastas | kebab-case minúsculo | `server/utils`, `shared/types` |
 | Rotas, utils e types (`server/`, `shared/`) | kebab-case minúsculo | `server/utils/spotify-token.ts`, `server/api/top.get.ts` |
-| Componentes Vue (`app/components/`) | PascalCase | `Recap.vue`, `RankCard.vue` |
+| Componentes Vue (`app/components/<assunto>/`) | PascalCase | `recap/RankCard.vue`, `ui/UiButton.vue` |
 | Middlewares, composables, layouts e utils (`app/middleware/`, `app/composables/`, `app/layouts/`, `app/utils/`, `shared/utils/`) | kebab-case minúsculo | `auth.ts`, `use-recap-data.ts`, `demo-data.ts` |
 | Páginas (`app/pages/`) | kebab-case minúsculo, em português | `compartilhar.vue` |
 | Funções e variáveis | camelCase | `getSpotifyToken`, `rankAlbums` |

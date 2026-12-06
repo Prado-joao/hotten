@@ -1,11 +1,5 @@
 <script setup lang="ts">
-import { SHARE_FORMATS } from "~/utils/share-formats";
-
 useHead({ title: "Monte seu card · Hotten" });
-
-/** Espera depois da última tecla antes de buscar. */
-const SEARCH_DEBOUNCE_MS = 350;
-const MIN_QUERY_LENGTH = 2;
 
 const builder = useCardBuilder();
 const {
@@ -42,101 +36,33 @@ onBeforeRouteLeave(async () => {
   });
 });
 
-// Busca com debounce. Uma busca nova cancela a anterior.
-const query = ref("");
-const results = ref<SearchResult[]>([]);
-const searching = ref(false);
-const searchError = ref("");
-let searchTimer: ReturnType<typeof setTimeout> | undefined;
-let searchController: AbortController | null = null;
-
-async function search(q: string, searchType: SearchType) {
-  const controller = new AbortController();
-  searchController = controller;
-  try {
-    const response = await $fetch<SearchResponse>("/api/search", {
-      query: { q, type: searchType },
-      signal: controller.signal,
-    });
-    results.value = response.results;
-    searchError.value = "";
-  } catch {
-    if (controller.signal.aborted) return;
-    results.value = [];
-    searchError.value = "Não foi possível buscar agora. Tente de novo.";
-  } finally {
-    if (!controller.signal.aborted) searching.value = false;
-  }
-}
-
-watch([query, type], () => {
-  clearTimeout(searchTimer);
-  searchController?.abort();
-  const q = query.value.trim();
-  if (q.length < MIN_QUERY_LENGTH) {
-    results.value = [];
-    searching.value = false;
-    searchError.value = "";
-    return;
-  }
-  searching.value = true;
-  const searchType = type.value;
-  searchTimer = setTimeout(() => search(q, searchType), SEARCH_DEBOUNCE_MS);
-});
-
-onBeforeUnmount(() => {
-  clearTimeout(searchTimer);
-  searchController?.abort();
-});
+const search = useCardSearch(type);
+const { query, results, searching } = search;
 
 // Prévia e exportação, com o mesmo fluxo da página /compartilhar.
-const size = computed(() => SHARE_FORMATS.find((f) => f.value === format.value)!);
-const preview = useTemplateRef<{ el: HTMLElement | null }>("preview");
-
-const slug = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-");
-
-const exporter = useCardExport({
-  element: () => preview.value?.el,
-  width: () => size.value.width,
-  height: () => size.value.height,
-  fileName: () =>
-    `hotten-${slug(typeInfo.value.label)}-favoritos-${size.value.slug}.png`,
+const { size, exporter } = useCardStudio(format, {
+  fileName: (size) => `hotten-${slugify(typeInfo.value.label)}-favoritos-${size.slug}.png`,
   key: () =>
-    JSON.stringify([
-      type.value,
-      title.value,
-      items.value.map((item) => item.id),
-      format.value,
-    ]),
+    JSON.stringify([type.value, title.value, items.value.map((item) => item.id), format.value]),
   shareTitle: () => title.value,
 });
 </script>
 
 <template>
-  <section class="mx-auto w-full max-w-6xl px-4 py-8">
-    <header class="mb-8">
-      <h1 class="text-3xl font-bold sm:text-4xl">Monte seu card</h1>
-      <p class="mt-1 text-muted">
-        Escolha o tipo, busque e organize seus {{ max }} favoritos. O nº 1 fica em
-        destaque.
-      </p>
-    </header>
+  <UiContainer as="section" class="py-8">
+    <UiPageHeader
+      title="Monte seu card"
+      :description="`Escolha o tipo, busque e organize seus ${max} favoritos. O nº 1 fica em destaque.`"
+    />
 
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
       <!-- Montagem -->
       <div class="flex min-w-0 flex-col gap-8">
-        <div class="flex flex-col gap-2">
-          <span class="text-sm font-semibold text-muted">Tipo do card</span>
-          <OptionTabs v-model="typeModel" :options="CARD_TYPES" label="Tipo do card" />
-        </div>
+        <UiField label="Tipo do card">
+          <UiTabs v-model="typeModel" :options="CARD_TYPES" label="Tipo do card" />
+        </UiField>
 
-        <label class="flex flex-col gap-2">
-          <span class="text-sm font-semibold text-muted">Título</span>
+        <UiField label="Título" as="label">
           <input
             v-model="customTitle"
             type="text"
@@ -144,7 +70,7 @@ const exporter = useCardExport({
             :placeholder="defaultTitle"
             class="hotten-input rounded-xl px-4 py-3"
           />
-        </label>
+        </UiField>
 
         <!-- Busca: resultados num dropdown sobreposto -->
         <div class="flex flex-col gap-2">
@@ -155,7 +81,7 @@ const exporter = useCardExport({
             :type="type"
             :results="results"
             :searching="searching"
-            :error="searchError"
+            :error="search.error.value"
             :min-length="MIN_QUERY_LENGTH"
             :placeholder="typeInfo.placeholder"
             :is-added="builder.has"
@@ -197,63 +123,26 @@ const exporter = useCardExport({
             Lista cheia — remova um item para adicionar outro.
           </p>
 
-          <p v-if="!count" class="rounded-xl border border-dashed border-line p-6 text-center text-sm text-subtle">
+          <p
+            v-if="!count"
+            class="rounded-xl border border-dashed border-line p-6 text-center text-sm text-subtle"
+          >
             Busque e adicione até {{ max }} itens. O primeiro é o seu favorito.
           </p>
 
           <ol v-else class="flex flex-col gap-2">
-            <li
+            <FavoriteListItem
               v-for="(item, i) in items"
               :key="item.id"
-              class="flex items-center gap-3 rounded-xl bg-surface p-2"
-            >
-              <span class="w-6 shrink-0 text-right font-bold hotten-text-violet">
-                {{ i + 1 }}
-              </span>
-              <img
-                v-if="item.image"
-                :src="item.image"
-                alt=""
-                width="40"
-                height="40"
-                class="h-10 w-10 shrink-0 object-cover"
-                :class="type === 'artist' ? 'rounded-full' : 'rounded-md'"
-              />
-              <div class="min-w-0 flex-1">
-                <p class="truncate font-semibold" :title="item.name">{{ item.name }}</p>
-                <p v-if="item.subtitle" class="truncate text-sm text-muted">
-                  {{ item.subtitle }}
-                </p>
-              </div>
-              <div class="flex shrink-0 gap-1">
-                <button
-                  type="button"
-                  class="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent"
-                  :disabled="i === 0"
-                  :aria-label="`Subir ${item.name}`"
-                  @click="builder.moveUp(i)"
-                >
-                  <Icon name="lucide:arrow-up" class="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  class="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent"
-                  :disabled="i === count - 1"
-                  :aria-label="`Descer ${item.name}`"
-                  @click="builder.moveDown(i)"
-                >
-                  <Icon name="lucide:arrow-down" class="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  class="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-raised hotten-error"
-                  :aria-label="`Remover ${item.name}`"
-                  @click="builder.remove(item.id)"
-                >
-                  <Icon name="lucide:x" class="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            </li>
+              :item="item"
+              :rank="i + 1"
+              :round="type === 'artist'"
+              :first="i === 0"
+              :last="i === count - 1"
+              @up="builder.moveUp(i)"
+              @down="builder.moveDown(i)"
+              @remove="builder.remove(item.id)"
+            />
           </ol>
         </div>
       </div>
@@ -264,22 +153,11 @@ const exporter = useCardExport({
         class="flex min-w-0 flex-col items-center gap-6 lg:sticky lg:top-24 lg:self-start"
       >
         <CardPreview ref="preview" :width="size.width" :height="size.height">
-          <FavoritesCard
-            :title="title"
-            :type="type"
-            :items="items"
-            :format="format"
-          />
+          <FavoritesCard :title="title" :type="type" :items="items" :format="format" />
         </CardPreview>
 
-        <div class="flex w-full max-w-xs flex-col gap-6">
-          <div class="flex flex-col gap-2">
-            <span class="text-sm font-semibold text-muted">Formato</span>
-            <OptionTabs v-model="format" :options="SHARE_FORMATS" label="Formato" />
-          </div>
-          <CardExportActions :exporter="exporter" :disabled="!count" />
-        </div>
+        <CardExportPanel v-model:format="format" :exporter="exporter" :disabled="!count" />
       </aside>
     </div>
-  </section>
+  </UiContainer>
 </template>

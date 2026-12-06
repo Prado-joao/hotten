@@ -5,5 +5,5 @@ const { loggedIn } = useUserSession();
 <template>
   <!-- Logado vai direto para a retrospectiva; deslogado vê a apresentação. -->
   <Recap v-if="loggedIn" />
-  <AppLanding v-else />
+  <LandingPage v-else />
 </template>

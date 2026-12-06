@@ -22,7 +22,9 @@
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
+    "@nuxt/devtools": "^4.3.0",
     "typescript": "^5.9.3",
+    "vite-plugin-inspect": "^12.1.0",
     "vue-tsc": "^3.3.14"
   }
 }
