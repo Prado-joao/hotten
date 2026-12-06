@@ -107,7 +107,7 @@ const exporter = useCardExport({
   <section class="mx-auto w-full max-w-6xl px-4 py-8">
     <header class="mb-8">
       <h1 class="text-3xl font-bold sm:text-4xl">Monte seu card</h1>
-      <p class="mt-1 text-zinc-400">
+      <p class="mt-1 text-muted">
         Escolha o tipo, busque e organize seus {{ max }} favoritos. O nº 1 fica em
         destaque.
       </p>
@@ -124,13 +124,13 @@ const exporter = useCardExport({
       aria-label="Carregando seu card"
     >
       <div class="flex flex-col gap-8">
-        <div class="h-[68px] w-72 max-w-full animate-pulse rounded-xl bg-zinc-900" />
-        <div class="h-[76px] animate-pulse rounded-xl bg-zinc-900" />
-        <div class="h-[76px] animate-pulse rounded-xl bg-zinc-900" />
-        <div class="h-40 animate-pulse rounded-xl bg-zinc-900" />
+        <div class="h-[68px] w-72 max-w-full animate-pulse rounded-xl bg-surface" />
+        <div class="h-[76px] animate-pulse rounded-xl bg-surface" />
+        <div class="h-[76px] animate-pulse rounded-xl bg-surface" />
+        <div class="h-40 animate-pulse rounded-xl bg-surface" />
       </div>
       <div
-        class="mx-auto aspect-[9/16] w-full max-w-[315px] animate-pulse rounded-xl bg-zinc-900"
+        class="mx-auto aspect-[9/16] w-full max-w-[315px] animate-pulse rounded-xl bg-surface"
       />
     </div>
 
@@ -138,12 +138,12 @@ const exporter = useCardExport({
       <!-- Montagem -->
       <div class="flex min-w-0 flex-col gap-8">
         <div class="flex flex-col gap-2">
-          <span class="text-sm font-semibold text-zinc-400">Tipo do card</span>
+          <span class="text-sm font-semibold text-muted">Tipo do card</span>
           <OptionTabs v-model="typeModel" :options="CARD_TYPES" label="Tipo do card" />
         </div>
 
         <label class="flex flex-col gap-2">
-          <span class="text-sm font-semibold text-zinc-400">Título</span>
+          <span class="text-sm font-semibold text-muted">Título</span>
           <input
             v-model="customTitle"
             type="text"
@@ -170,13 +170,13 @@ const exporter = useCardExport({
             @add="builder.add"
             @remove="builder.remove"
           />
-          <p class="text-xs text-zinc-500">
+          <p class="text-xs text-subtle">
             Busca por
             <a
               href="https://www.deezer.com"
               target="_blank"
               rel="noopener"
-              class="underline underline-offset-2 hover:text-white"
+              class="underline underline-offset-2 hover:text-fg"
               >Deezer</a
             >
           </p>
@@ -187,13 +187,13 @@ const exporter = useCardExport({
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-bold">Sua lista</h2>
             <div class="flex items-center gap-3 text-sm">
-              <span :class="isFull ? 'hotten-text-violet' : 'text-zinc-400'">
+              <span :class="isFull ? 'hotten-text-violet' : 'text-muted'">
                 {{ count }}/{{ max }}
               </span>
               <button
                 v-if="count"
                 type="button"
-                class="text-zinc-500 hover:text-white"
+                class="text-subtle hover:text-fg"
                 @click="builder.clear()"
               >
                 Limpar
@@ -204,7 +204,7 @@ const exporter = useCardExport({
             Lista cheia — remova um item para adicionar outro.
           </p>
 
-          <p v-if="!count" class="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500">
+          <p v-if="!count" class="rounded-xl border border-dashed border-line p-6 text-center text-sm text-subtle">
             Busque e adicione até {{ max }} itens. O primeiro é o seu favorito.
           </p>
 
@@ -212,7 +212,7 @@ const exporter = useCardExport({
             <li
               v-for="(item, i) in items"
               :key="item.id"
-              class="flex items-center gap-3 rounded-xl bg-zinc-900 p-2"
+              class="flex items-center gap-3 rounded-xl bg-surface p-2"
             >
               <span class="w-6 shrink-0 text-right font-bold hotten-text-violet">
                 {{ i + 1 }}
@@ -228,14 +228,14 @@ const exporter = useCardExport({
               />
               <div class="min-w-0 flex-1">
                 <p class="truncate font-semibold" :title="item.name">{{ item.name }}</p>
-                <p v-if="item.subtitle" class="truncate text-sm text-zinc-400">
+                <p v-if="item.subtitle" class="truncate text-sm text-muted">
                   {{ item.subtitle }}
                 </p>
               </div>
               <div class="flex shrink-0 gap-1">
                 <button
                   type="button"
-                  class="flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent"
+                  class="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent"
                   :disabled="i === 0"
                   :aria-label="`Subir ${item.name}`"
                   @click="builder.moveUp(i)"
@@ -244,7 +244,7 @@ const exporter = useCardExport({
                 </button>
                 <button
                   type="button"
-                  class="flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent"
+                  class="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent"
                   :disabled="i === count - 1"
                   :aria-label="`Descer ${item.name}`"
                   @click="builder.moveDown(i)"
@@ -253,7 +253,7 @@ const exporter = useCardExport({
                 </button>
                 <button
                   type="button"
-                  class="flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-800 hotten-error"
+                  class="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-raised hotten-error"
                   :aria-label="`Remover ${item.name}`"
                   @click="builder.remove(item.id)"
                 >
@@ -281,7 +281,7 @@ const exporter = useCardExport({
 
         <div class="flex w-full max-w-xs flex-col gap-6">
           <div class="flex flex-col gap-2">
-            <span class="text-sm font-semibold text-zinc-400">Formato</span>
+            <span class="text-sm font-semibold text-muted">Formato</span>
             <OptionTabs v-model="format" :options="SHARE_FORMATS" label="Formato" />
           </div>
           <CardExportActions :exporter="exporter" :disabled="!count" />

@@ -101,20 +101,20 @@ const c = computed(() =>
         :src="userAvatar"
         crossorigin="anonymous"
         alt=""
-        class="shrink-0 rounded-full bg-zinc-800 object-cover ring-4 ring-[var(--hotten-violet)]"
+        class="shrink-0 rounded-full bg-raised object-cover ring-4 ring-[var(--hotten-violet)]"
         :class="c.avatar"
         @error="onError(userAvatar)"
       />
       <div
         v-else
-        class="flex shrink-0 items-center justify-center rounded-full bg-zinc-800 font-bold hotten-text-violet ring-4 ring-[var(--hotten-violet)]"
+        class="flex shrink-0 items-center justify-center rounded-full bg-raised font-bold hotten-text-violet ring-4 ring-[var(--hotten-violet)]"
         :class="[c.avatar, c.name]"
       >
         {{ userName.charAt(0).toUpperCase() }}
       </div>
       <div class="min-w-0">
         <p class="truncate font-extrabold" :class="c.name">{{ userName }}</p>
-        <p class="mt-[8px] text-zinc-400" :class="c.subtitle">
+        <p class="mt-[8px] text-muted" :class="c.subtitle">
           Minha retrospectiva ·
           <span class="font-semibold" :class="periodAccent">{{ periodTitle }}</span>
         </p>
@@ -145,11 +145,11 @@ const c = computed(() =>
               :src="artist.image"
               crossorigin="anonymous"
               alt=""
-              class="shrink-0 rounded-full bg-zinc-800 object-cover"
+              class="shrink-0 rounded-full bg-raised object-cover"
               :class="c.thumb"
               @error="onError(artist.image)"
             />
-            <div v-else class="shrink-0 rounded-full bg-zinc-800" :class="c.thumb" />
+            <div v-else class="shrink-0 rounded-full bg-raised" :class="c.thumb" />
             <p class="min-w-0 truncate font-bold" :class="c.rowTitle">
               {{ artist.name }}
             </p>
@@ -179,14 +179,14 @@ const c = computed(() =>
               :src="track.image"
               crossorigin="anonymous"
               alt=""
-              class="shrink-0 rounded-md bg-zinc-800 object-cover"
+              class="shrink-0 rounded-md bg-raised object-cover"
               :class="c.thumb"
               @error="onError(track.image)"
             />
-            <div v-else class="shrink-0 rounded-md bg-zinc-800" :class="c.thumb" />
+            <div v-else class="shrink-0 rounded-md bg-raised" :class="c.thumb" />
             <div class="min-w-0">
               <p class="truncate font-bold" :class="c.rowTitle">{{ track.name }}</p>
-              <p class="truncate text-zinc-400" :class="c.rowSubtitle">
+              <p class="truncate text-muted" :class="c.rowSubtitle">
                 {{ track.artists }}
               </p>
             </div>
@@ -209,17 +209,17 @@ const c = computed(() =>
           :src="album.image"
           crossorigin="anonymous"
           alt=""
-          class="shrink-0 rounded-xl bg-zinc-800 object-cover shadow-2xl"
+          class="shrink-0 rounded-xl bg-raised object-cover shadow-2xl"
           :class="c.albumCover"
           @error="onError(album.image)"
         />
-        <div v-else class="shrink-0 rounded-xl bg-zinc-800" :class="c.albumCover" />
+        <div v-else class="shrink-0 rounded-xl bg-raised" :class="c.albumCover" />
         <div class="min-w-0">
           <p class="line-clamp-2 font-extrabold" :class="c.albumName">{{ album.name }}</p>
-          <p class="mt-[8px] truncate text-zinc-400" :class="c.albumSubtitle">
+          <p class="mt-[8px] truncate text-muted" :class="c.albumSubtitle">
             {{ album.artists }}
           </p>
-          <p class="mt-[8px] text-zinc-500" :class="c.albumDetail">
+          <p class="mt-[8px] text-subtle" :class="c.albumDetail">
             {{ album.trackCount }}
             {{ album.trackCount === 1 ? "música" : "músicas" }} no top 50
           </p>
@@ -233,7 +233,7 @@ const c = computed(() =>
         <img src="/brand/hotten-icon.svg" alt="" class="h-[0.8em] w-[0.8em]" />
         Hotten
       </span>
-      <span class="text-zinc-500" :class="c.footer">{{ periodTitle }}</span>
+      <span class="text-subtle" :class="c.footer">{{ periodTitle }}</span>
     </footer>
   </div>
 </template>

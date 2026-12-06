@@ -25,6 +25,7 @@
 
   --hotten-text-primary: #F5F0FF;
   --hotten-text-secondary: #A89DBA;
+  --hotten-text-subtle: color-mix(in srgb, var(--hotten-text-secondary) 70%, transparent);
 
   --hotten-violet: #8600FF;
   --hotten-magenta: #FF00FF;
@@ -334,61 +335,6 @@ small,
 
 .hotten-error {
   color: var(--hotten-magenta);
-}
-
-/*
- * Tailwind neutros existentes apontam para os tokens acima. Isso mantém os
- * componentes legíveis enquanto a paleta real fica centralizada neste arquivo.
- */
-.text-zinc-200,
-.text-zinc-300 {
-  color: var(--hotten-text-primary);
-}
-
-.text-zinc-400 {
-  color: var(--hotten-text-secondary);
-}
-
-.text-zinc-500,
-.text-zinc-600 {
-  color: color-mix(in srgb, var(--hotten-text-secondary) 70%, transparent);
-}
-
-.bg-zinc-950 {
-  background-color: var(--hotten-bg);
-}
-
-.bg-zinc-900 {
-  background-color: var(--hotten-surface);
-}
-
-.bg-zinc-800 {
-  background-color: var(--hotten-border);
-}
-
-.border-zinc-800,
-.border-zinc-700,
-.border-zinc-600,
-.ring-zinc-800 {
-  border-color: var(--hotten-border);
-}
-
-.hover\:bg-zinc-900:hover,
-.hover\:bg-zinc-800:hover,
-.hover\:bg-zinc-700:hover {
-  background-color: var(--hotten-border);
-}
-
-.hover\:border-zinc-500:hover {
-  border-color: var(--hotten-violet);
-}
-
-.hover\:text-white:hover {
-  color: var(--hotten-text-primary);
-}
-
-.placeholder\:text-zinc-500::placeholder {
-  color: color-mix(in srgb, var(--hotten-text-secondary) 70%, transparent);
 }
 
 .rounded-xl {

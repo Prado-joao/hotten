@@ -282,7 +282,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="root" class="relative" @pointerdown="onRootPointerDown">
-    <label :for="inputId" class="mb-2 block text-sm font-semibold text-zinc-400">
+    <label :for="inputId" class="mb-2 block text-sm font-semibold text-muted">
       {{ label }}
     </label>
     <!-- scroll-mt-20: ao rolar até o campo, ele fica abaixo da navbar fixa -->
@@ -307,24 +307,24 @@ onBeforeUnmount(() => {
     <!-- Dropdown sobreposto: não empurra o resto da página -->
     <div
       v-show="open"
-      class="absolute inset-x-0 top-full z-30 mt-2 flex max-h-[50vh] flex-col overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900 shadow-2xl shadow-black/60 sm:max-h-80"
+      class="absolute inset-x-0 top-full z-30 mt-2 flex max-h-[50vh] flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl shadow-black/60 sm:max-h-80"
       :style="maxHeight ? { maxHeight: `${maxHeight}px` } : undefined"
     >
       <div
-        class="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-800 px-3 py-2"
+        class="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-2"
       >
-        <p class="text-xs text-zinc-400" role="status" aria-live="polite">
+        <p class="text-xs text-muted" role="status" aria-live="polite">
           <template v-if="searching">Buscando...</template>
           <span v-else-if="error" class="hotten-error">{{ error }}</span>
           <template v-else-if="!results.length">Nenhum resultado.</template>
           <template v-else>
             {{ results.length }} resultados ·
-            <span class="text-zinc-500">↑ ↓ para escolher, Enter para adicionar</span>
+            <span class="text-subtle">↑ ↓ para escolher, Enter para adicionar</span>
           </template>
         </p>
         <button
           type="button"
-          class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-white"
+          class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-fg"
           aria-label="Fechar resultados"
           @click="closeAndFocus"
         >
@@ -348,7 +348,7 @@ onBeforeUnmount(() => {
           :aria-disabled="!canToggle(result)"
           class="flex cursor-pointer items-center gap-3 rounded-lg p-2"
           :class="[
-            i === active ? 'bg-zinc-800' : '',
+            i === active ? 'bg-raised' : '',
             canToggle(result) ? '' : 'cursor-default opacity-60',
           ]"
           @mousedown.prevent
@@ -364,16 +364,16 @@ onBeforeUnmount(() => {
             class="h-11 w-11 shrink-0 object-cover"
             :class="type === 'artist' ? 'rounded-full' : 'rounded-md'"
           />
-          <div v-else class="h-11 w-11 shrink-0 rounded-md bg-zinc-800" />
+          <div v-else class="h-11 w-11 shrink-0 rounded-md bg-raised" />
           <div class="min-w-0 flex-1">
             <p class="truncate font-semibold">{{ result.name }}</p>
-            <p v-if="result.subtitle" class="truncate text-sm text-zinc-400">
+            <p v-if="result.subtitle" class="truncate text-sm text-muted">
               {{ result.subtitle }}
             </p>
             <!-- Artistas: fãs no Deezer, para diferenciar nomes iguais -->
             <p
               v-else-if="result.fans !== undefined"
-              class="truncate text-sm text-zinc-400"
+              class="truncate text-sm text-muted"
             >
               {{ formatFans(result.fans) }}
             </p>
@@ -382,9 +382,9 @@ onBeforeUnmount(() => {
             class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold"
             :class="
               isAdded(result.id)
-                ? 'border border-zinc-600 text-zinc-200'
+                ? 'border border-line text-fg'
                 : full
-                  ? 'text-zinc-500'
+                  ? 'text-subtle'
                   : 'hotten-button hotten-button--primary'
             "
           >

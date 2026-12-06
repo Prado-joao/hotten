@@ -17,7 +17,7 @@ defineProps<{
     :href="url"
     target="_blank"
     rel="noopener"
-    class="flex h-20 items-center gap-4 overflow-hidden rounded-xl bg-zinc-900 px-3 hover:bg-zinc-800"
+    class="flex h-20 items-center gap-4 overflow-hidden rounded-xl bg-surface px-3 hover:bg-raised"
   >
     <span
       class="w-6 shrink-0 text-right font-bold"
@@ -33,14 +33,14 @@ defineProps<{
       class="h-14 w-14 shrink-0 object-cover"
       :class="roundImage ? 'rounded-full' : 'rounded-md'"
     />
-    <div v-else class="h-14 w-14 shrink-0 rounded-md bg-zinc-800" />
+    <div v-else class="h-14 w-14 shrink-0 rounded-md bg-raised" />
 
     <div class="min-w-0 flex-1 leading-tight">
       <p class="truncate font-semibold" :title="title">{{ title }}</p>
-      <p v-if="subtitle" class="truncate text-sm text-zinc-400" :title="subtitle">
+      <p v-if="subtitle" class="truncate text-sm text-muted" :title="subtitle">
         {{ subtitle }}
       </p>
-      <p v-if="detail" class="truncate text-xs text-zinc-500">{{ detail }}</p>
+      <p v-if="detail" class="truncate text-xs text-subtle">{{ detail }}</p>
     </div>
   </a>
 </template>

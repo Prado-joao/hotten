@@ -26,7 +26,7 @@ defineProps<{
     >
       Compartilhar
     </button>
-    <p v-if="exporter.message.value" class="text-center text-sm text-zinc-400">
+    <p v-if="exporter.message.value" class="text-center text-sm text-muted">
       {{ exporter.message.value }}
     </p>
   </div>

@@ -40,7 +40,7 @@ const updatedLabel = computed(() => {
     >
       <div>
         <h1 class="text-3xl font-bold sm:text-4xl">Sua retrospectiva</h1>
-        <p v-if="user" class="mt-1 text-zinc-400">
+        <p v-if="user" class="mt-1 text-muted">
           Olá, {{ user.name }}! Estes são os seus mais ouvidos.
         </p>
       </div>
@@ -60,7 +60,7 @@ const updatedLabel = computed(() => {
     />
 
     <div
-      class="mb-8 mt-3 flex min-h-5 items-center justify-center gap-2 text-xs text-zinc-500"
+      class="mb-8 mt-3 flex min-h-5 items-center justify-center gap-2 text-xs text-subtle"
     >
       <span v-if="demo">Dados de exemplo</span>
       <template v-else-if="data">
@@ -68,7 +68,7 @@ const updatedLabel = computed(() => {
         <span v-if="updatedLabel" aria-hidden="true">·</span>
         <button
           type="button"
-          class="underline-offset-2 hover:text-white hover:underline disabled:cursor-wait disabled:no-underline disabled:hover:text-zinc-500"
+          class="underline-offset-2 hover:text-fg hover:underline disabled:cursor-wait disabled:no-underline disabled:hover:text-subtle"
           :disabled="refreshing"
           @click="refresh"
         >
@@ -82,7 +82,7 @@ const updatedLabel = computed(() => {
 
     <p
       v-if="!data && status === 'pending'"
-      class="text-center text-zinc-400"
+      class="text-center text-muted"
     >
       Carregando sua retrospectiva...
     </p>

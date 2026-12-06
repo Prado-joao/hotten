@@ -61,7 +61,7 @@ async function logout() {
       <div class="flex items-center gap-3 sm:gap-5">
         <NuxtLink
           to="/montar"
-          class="text-sm font-semibold text-zinc-300 hover:text-white"
+          class="text-sm font-semibold text-fg hover:text-fg"
           active-class="hotten-text-violet"
         >
           <span class="sm:hidden">Montar</span>
@@ -72,7 +72,7 @@ async function logout() {
         <div v-if="!demo && loggedIn && user" ref="menuRoot" class="relative">
           <button
             type="button"
-            class="flex items-center gap-2 rounded-full p-1 hover:bg-zinc-800"
+            class="flex items-center gap-2 rounded-full p-1 hover:bg-raised"
             :aria-expanded="menuOpen"
             aria-haspopup="menu"
             aria-label="Abrir menu do usuário"
@@ -88,13 +88,13 @@ async function logout() {
             />
             <span
               v-else
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-800 font-bold hotten-text-violet"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised font-bold hotten-text-violet"
             >
               {{ user.name.charAt(0).toUpperCase() }}
             </span>
             <Icon
               name="lucide:chevron-down"
-              class="mr-1 h-4 w-4 text-zinc-400 transition-transform"
+              class="mr-1 h-4 w-4 text-muted transition-transform"
               :class="{ 'rotate-180': menuOpen }"
               aria-hidden="true"
             />
@@ -103,23 +103,23 @@ async function logout() {
           <div
             v-if="menuOpen"
             role="menu"
-            class="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 py-1 shadow-2xl"
+            class="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-2xl"
           >
             <p class="truncate px-4 py-2 text-sm font-semibold" :title="user.name">
               {{ user.name }}
             </p>
-            <div class="my-1 border-t border-zinc-800" />
+            <div class="my-1 border-t border-line" />
             <NuxtLink
               to="/compartilhar"
               role="menuitem"
-              class="block px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-white"
+              class="block px-4 py-2 text-sm text-fg hover:bg-raised hover:text-fg"
             >
               Compartilhar card
             </NuxtLink>
             <button
               type="button"
               role="menuitem"
-              class="block w-full px-4 py-2 text-left text-sm text-zinc-300 hover:bg-zinc-800 hover:text-white"
+              class="block w-full px-4 py-2 text-left text-sm text-fg hover:bg-raised hover:text-fg"
               @click="logout"
             >
               Sair
@@ -153,10 +153,10 @@ async function logout() {
       class="hotten-demo-banner border-t px-4 py-2 text-center text-xs sm:text-sm"
     >
       <span class="font-semibold">Modo demonstração</span>
-      <span class="text-zinc-400"> · dados de exemplo, fictícios.</span>
+      <span class="text-muted"> · dados de exemplo, fictícios.</span>
       <NuxtLink
         to="/"
-        class="ml-1 underline underline-offset-2 hover:text-white"
+        class="ml-1 underline underline-offset-2 hover:text-fg"
       >
         Conhecer o Hotten
       </NuxtLink>

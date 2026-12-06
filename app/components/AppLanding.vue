@@ -53,7 +53,7 @@ const features = [
         <h1 class="text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
           Descubra a <span class="hotten-gradient-word">trilha sonora</span> do seu mês
         </h1>
-        <p class="mt-5 text-base text-zinc-400">
+        <p class="mt-5 text-base text-muted">
           Conecte seu Spotify e veja seus artistas, músicas e álbuns mais ouvidos
           nas últimas 4 semanas, nos últimos 6 meses ou no último ano. Depois,
           transforme tudo em um card para compartilhar.
@@ -76,7 +76,7 @@ const features = [
           </NuxtLink>
         </div>
 
-        <p class="mt-4 text-xs text-zinc-500">
+        <p class="mt-4 text-xs text-subtle">
           O app ainda está em modo de desenvolvimento no Spotify: por enquanto,
           só usuários de teste cadastrados conseguem entrar. A demonstração
           mostra tudo com dados de exemplo.
@@ -107,13 +107,13 @@ const features = [
 
   <div class="mx-auto max-w-6xl px-4">
     <!-- Como funciona -->
-    <section class="border-t border-zinc-800 py-16">
+    <section class="border-t border-line py-16">
       <h2 class="text-center text-3xl font-bold">Como funciona</h2>
       <ol class="mt-10 grid gap-6 md:grid-cols-3">
         <li
           v-for="(step, i) in steps"
           :key="step.title"
-          class="rounded-2xl bg-zinc-900 p-6"
+          class="rounded-2xl bg-surface p-6"
         >
           <span
             class="hotten-step-number flex h-10 w-10 items-center justify-center rounded-full font-extrabold"
@@ -121,19 +121,19 @@ const features = [
             {{ i + 1 }}
           </span>
           <h3 class="mt-4 text-lg font-bold">{{ step.title }}</h3>
-          <p class="mt-2 text-zinc-400">{{ step.text }}</p>
+          <p class="mt-2 text-muted">{{ step.text }}</p>
         </li>
       </ol>
     </section>
 
     <!-- Funcionalidades -->
-    <section class="border-t border-zinc-800 py-16">
+    <section class="border-t border-line py-16">
       <h2 class="text-center text-3xl font-bold">O que você encontra</h2>
       <div class="mt-10 grid gap-6 md:grid-cols-3">
         <div
           v-for="feature in features"
           :key="feature.title"
-          class="rounded-2xl border border-zinc-800 p-6"
+          class="rounded-2xl border border-line p-6"
         >
           <Icon
             :name="feature.icon"
@@ -141,13 +141,13 @@ const features = [
             aria-hidden="true"
           />
           <h3 class="mt-4 text-lg font-bold">{{ feature.title }}</h3>
-          <p class="mt-2 text-zinc-400">{{ feature.text }}</p>
+          <p class="mt-2 text-muted">{{ feature.text }}</p>
         </div>
       </div>
     </section>
 
     <!-- Chamada final -->
-    <section class="border-t border-zinc-800 py-16 text-center">
+    <section class="border-t border-line py-16 text-center">
       <h2 class="text-3xl font-bold">Pronto para ver a sua?</h2>
       <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <a
@@ -158,7 +158,7 @@ const features = [
         </a>
         <NuxtLink
           to="/demo"
-          class="w-full rounded-full border border-zinc-700 px-6 py-3 font-semibold hover:border-zinc-500 hover:bg-zinc-900 sm:w-auto"
+          class="w-full rounded-full border border-line px-6 py-3 font-semibold hover:border-brand-violet hover:bg-raised sm:w-auto"
         >
           Ver demonstração
         </NuxtLink>
