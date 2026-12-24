@@ -23,6 +23,7 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
 
 - [Nuxt 4](https://nuxt.com) + [Vue 3](https://vuejs.org): frontend e SSR
 - Node com [Nitro](https://nitro.build): servidor e rotas de API (embutido no Nuxt)
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/): hospedagem, com o preset `cloudflare_module` do Nitro e o [Wrangler](https://developers.cloudflare.com/workers/wrangler/)
 - [Tailwind CSS](https://tailwindcss.com) via `@nuxtjs/tailwindcss`
 - [@nuxt/icon](https://nuxt.com/modules/icon) com `@iconify-json/lucide` para ícones Lucide locais
 - [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils): login OAuth com Spotify e sessão em cookie criptografado
@@ -73,7 +74,7 @@ A constante `SPOTIFY_ENABLED`, em [shared/utils/features.ts](shared/utils/featur
 
 | Parte | Com a chave desligada | Com a chave ligada |
 | --- | --- | --- |
-| `/` | Sempre a página de apresentação | Apresentação ou, com login, a retrospectiva |
+| `/` | Sempre a página de apresentação, gerada no build (`prerender`) | Apresentação ou, com login, a retrospectiva |
 | `/demo`, `/demo/**` e `/compartilhar` | Redirecionam para `/montar` (`routeRules`) | Funcionam normalmente |
 | `GET /auth/spotify` e `GET /api/top` | Respondem `404` ([server/middleware/spotify-disabled.ts](server/middleware/spotify-disabled.ts)) | Funcionam normalmente |
 | Sessão (`auth.loadStrategy`) | `"none"`: nenhuma página chama `/api/_auth/session` | `"server-first"` |
@@ -172,8 +173,9 @@ Acesse **http://127.0.0.1:3004** (use `127.0.0.1`, e não `localhost`, para que 
 
 | Comando | O que faz |
 | --- | --- |
-| `pnpm build` | Build de produção |
-| `pnpm preview` | Roda o build de produção localmente |
+| `pnpm build` | Build de produção para o Cloudflare Workers, em `.output/` |
+| `pnpm preview` | Roda localmente o último build, sem gerar outro |
+| `pnpm preview:cf` | Gera o build e o roda com `wrangler dev`, no mesmo runtime do Cloudflare |
 | `pnpm generate` | Gera a versão estática |
 | `pnpm lint` | Verifica o código com o ESLint (`pnpm lint --fix` corrige o que for automático) |
 | `pnpm typecheck` | Verifica os tipos do projeto com `vue-tsc` (`nuxt typecheck`) |
@@ -181,6 +183,36 @@ Acesse **http://127.0.0.1:3004** (use `127.0.0.1`, e não `localhost`, para que 
 ### Integração contínua
 
 O workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) roda `pnpm lint`, `pnpm typecheck` e `pnpm build` em todo pull request e em todo push na `main`. Ele não usa segredos.
+
+## Deploy no Cloudflare
+
+O app roda no Cloudflare Workers. O Worker se chama `hotten` e é configurado em dois arquivos:
+
+- [nuxt.config.ts](nuxt.config.ts): preset `cloudflare_module` do Nitro, com `deployConfig` e `nodeCompat`. `/` e `/montar` são geradas no build e servidas como arquivos estáticos; o Worker responde às demais rotas (`/api/search`, `/api/image` e os redirecionamentos).
+- [wrangler.json](wrangler.json): nome do Worker, `compatibility_date` e logs (`observability`). Não defina `main` nem `assets` nele: o Nitro gera os dois.
+- No build, o Nitro junta os dois em `.output/server/wrangler.json` e cria `.wrangler/deploy/config.json`, que aponta para ele. Por isso o `wrangler` funciona da raiz, sem parâmetros, mas só depois de um build.
+
+Ao mudar a data de compatibilidade, troque `compatibilityDate` no `nuxt.config.ts` e `compatibility_date` no `wrangler.json` juntos.
+
+### Testar antes de publicar
+
+```bash
+pnpm preview:cf
+```
+
+Abra o endereço mostrado (por padrão, http://localhost:8787) **em um navegador** e veja o console: o servidor pode responder `200` mesmo quando a tela quebra. Confira a página inicial, uma busca em `/montar` e o download do card com todas as capas.
+
+### Publicar
+
+```bash
+pnpm exec wrangler login   # só na primeira vez
+pnpm build
+pnpm exec wrangler deploy
+```
+
+Com o [Spotify desligado](#spotify-desligado), não há variáveis nem segredos para configurar. Com ele ligado, cadastre cada variável da [tabela](#2-configurar-as-variáveis-de-ambiente) com `pnpm exec wrangler secret put <NOME>`, usando em `NUXT_OAUTH_SPOTIFY_REDIRECT_URL` o endereço de produção.
+
+O repositório é público: `.env`, `.dev.vars` e `.wrangler` ficam no `.gitignore` e nunca devem ir para um commit.
 
 ## Estrutura de pastas
 
@@ -292,7 +324,8 @@ hotten/
 │   └── commands/
 │       └── commit.md           # Comando /commit do Claude Code
 ├── eslint.config.mjs           # Configuração do ESLint (regras do @nuxt/eslint)
-├── nuxt.config.ts              # Módulos, fonte da marca e configuração do servidor de dev
+├── nuxt.config.ts              # Módulos, fonte da marca, rotas, preset do Cloudflare e servidor de dev
+├── wrangler.json               # Worker do Cloudflare: nome, data de compatibilidade e logs
 ├── tailwind.config.ts          # Cores da paleta e classe font-brand (fonte da marca)
 └── .env.example                # Variáveis de ambiente necessárias
 ```
@@ -460,7 +493,7 @@ A resposta fica em cache no servidor por **6 horas**, com `defineCachedFunction`
 - Enquanto o cache vale, a rota não chama o Spotify nem renova o token.
 - Depois de 6 horas, a próxima requisição busca dados novos antes de responder (sem stale-while-revalidate).
 - `?refresh=true` descarta a entrada do usuário e grava o resultado novo.
-- O cache usa o storage `cache` do Nitro: em dev fica em disco, dentro de `.nuxt/`; em produção, por padrão, fica em memória e se perde quando o servidor reinicia.
+- O cache usa o storage `cache` do Nitro: em dev fica em disco, dentro de `.nuxt/`; em produção fica na memória do Worker, então se perde quando ele reinicia e não é compartilhado entre as instâncias.
 
 #### Como o top de álbuns é calculado
 
@@ -515,7 +548,7 @@ Proxy das imagens usadas nos cards, para o navegador poder convertê-las em data
 | `url` | URL completa da imagem (obrigatório) |
 
 - Aceita só HTTPS, sem porta nem usuário na URL, e só os hosts de imagem do Spotify (`i.scdn.co`, `mosaic.scdn.co`, `image-cdn-ak.spotifycdn.com`, `image-cdn-fa.spotifycdn.com`) e do Deezer (`cdn-images.dzcdn.net`, `e-cdns-images.dzcdn.net`). O resto responde `400`.
-- Não segue redirecionamentos e só repassa respostas com `content-type` de imagem e até 5 MB; fora disso, ou se a origem falhar ou demorar mais de 8 s, responde `502`.
+- Não segue redirecionamentos (`redirect: "manual"`, já que o Cloudflare Workers não aceita `"error"`) e só repassa respostas com `content-type` de imagem e até 5 MB; fora disso, ou se a origem falhar ou demorar mais de 8 s, responde `502`.
 - Devolve a imagem com o `content-type` da origem e `Cache-Control: public, max-age=2592000, immutable` (30 dias), já que as URLs dessas CDNs mudam quando a imagem muda.
 
 ### Rotas do nuxt-auth-utils
