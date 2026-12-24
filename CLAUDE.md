@@ -11,7 +11,7 @@ Retrospectiva musical do mês com login via Spotify (Nuxt 4, Nitro, Tailwind, nu
   - Dependência: seção "Stack" quando for relevante para o projeto
   - Nova pasta ou arquivo estrutural: seção "Estrutura de pastas"
 - A documentação é escrita em português.
-- Rode `pnpm typecheck` depois de mudanças em código e confirme que não há erros.
+- Rode `pnpm lint` e `pnpm typecheck` depois de mudanças em código e confirme que não há erros. O CI roda os dois e o `pnpm build` em todo PR.
 - **Fonte da marca:** use a classe `font-brand` (logo, rodapé dos cards) e, em código, `BRAND_FONT`/`BRAND_FONT_STACK` de `app/utils/brand-font.ts`. Não escreva o nome da fonte em outro lugar nem combine `font-brand` com `font-bold`. Para trocar a fonte, mude só o `BRAND_FONT`.
 - Use `pnpm` (não npm/yarn). O servidor de dev roda em `http://127.0.0.1:3004`.
 

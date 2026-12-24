@@ -4,10 +4,32 @@ const MAX_QUERY_LENGTH = 100;
 /** Validade do cache de cada busca, em segundos (10 minutos). */
 const CACHE_MAX_AGE = 10 * 60;
 
+/** Capas de um álbum no Deezer. */
+interface DeezerCovers {
+  cover_big?: string;
+  cover_xl?: string;
+  cover_medium?: string;
+}
+
+/** Item da busca do Deezer: só os campos usados, de artistas, músicas e álbuns. */
+interface DeezerItem extends DeezerCovers {
+  id: number;
+  /** Só artistas */
+  name: string;
+  /** Só músicas e álbuns */
+  title: string;
+  artist?: { name?: string };
+  album?: DeezerCovers;
+  picture_big?: string;
+  picture_xl?: string;
+  picture_medium?: string;
+  nb_fan?: number;
+}
+
 /** Busca na API pública do Deezer (sem chave) e normaliza os resultados. */
 const searchDeezer = defineCachedFunction(
   async (type: SearchType, query: string): Promise<SearchResponse> => {
-    const response = await $fetch<{ data?: any[]; error?: { message?: string } }>(
+    const response = await $fetch<{ data?: DeezerItem[]; error?: { message?: string } }>(
       `https://api.deezer.com/search/${type}`,
       { query: { q: query, limit: MAX_RESULTS }, timeout: 8000 },
     );
@@ -21,7 +43,7 @@ const searchDeezer = defineCachedFunction(
     }
 
     const results = response.data.slice(0, MAX_RESULTS).map(
-      (item: any): SearchResult => {
+      (item): SearchResult => {
         if (type === "artist") {
           return {
             id: String(item.id),

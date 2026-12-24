@@ -16,7 +16,7 @@ const props = withDefaults(
     type?: "button" | "submit";
     disabled?: boolean;
   }>(),
-  { variant: "primary", size: "md", type: "button" },
+  { variant: "primary", size: "md", to: undefined, type: "button" },
 );
 
 const SIZES = {

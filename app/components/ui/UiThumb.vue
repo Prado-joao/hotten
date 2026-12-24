@@ -37,7 +37,7 @@ watch(
     :crossorigin="crossorigin ? 'anonymous' : undefined"
     class="shrink-0 object-cover"
     @error="failed = true"
-  />
+  >
   <div v-else v-bind="$attrs" class="shrink-0 bg-raised" :class="fallbackClass">
     <slot />
   </div>

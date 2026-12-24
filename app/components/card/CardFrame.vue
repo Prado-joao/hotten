@@ -39,7 +39,7 @@ const BACKGROUND =
 
     <footer class="flex items-center justify-between">
       <span class="flex items-center gap-[12px] font-brand" :class="footer.brand">
-        <img src="/brand/hotten-icon.svg" alt="" class="h-[0.8em] w-[0.8em]" />
+        <img src="/brand/hotten-icon.svg" alt="" class="h-[0.8em] w-[0.8em]">
         Hotten
       </span>
       <span class="text-subtle" :class="footer.label">{{ footerLabel }}</span>
