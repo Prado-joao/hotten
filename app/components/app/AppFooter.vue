@@ -1,3 +1,7 @@
+<script setup lang="ts">
+const sources = SPOTIFY_ENABLED ? "Spotify e Deezer" : "Deezer";
+</script>
+
 <template>
   <footer class="px-4 py-6 text-center text-sm text-muted">
     <p>
@@ -11,6 +15,6 @@
         João Prado
       </a>
     </p>
-    <p class="mt-1 text-xs">Dados de música fornecidos por Spotify e Deezer.</p>
+    <p class="mt-1 text-xs">Dados de música fornecidos por {{ sources }}.</p>
   </footer>
 </template>
