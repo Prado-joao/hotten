@@ -13,20 +13,25 @@ const rest = computed(() => props.items.slice(1));
 const round = computed(() => props.type === "artist");
 
 // Medidas em px do tamanho real, escritas por extenso para o Tailwind.
+// Stories: os 240px do topo ficam só com o fundo, porque o Instagram cobre essa
+// área com a foto, o nome e os botões. Se o título de duas linhas não deixar a
+// lista caber, só a capa do nº 1 encolhe, de 400px até no mínimo 340px.
 const c = computed(() =>
   props.format === "story"
     ? {
-        root: "p-[80px] gap-[40px]",
-        title: "text-[64px]",
+        root: "px-[80px] pb-[90px] pt-[240px] gap-[40px]",
+        title: "text-center text-[64px]",
         body: "flex flex-col gap-[48px]",
-        highlight: "flex items-center gap-[40px]",
-        highlightImage: "h-[400px] w-[400px]",
+        highlight: "flex h-[400px] min-h-[340px] items-center gap-[40px]",
+        highlightImage: "aspect-square h-full",
         highlightLabel: "text-[30px]",
         highlightName: "text-[56px]",
         highlightSubtitle: "text-[34px]",
-        list: "gap-[14px]",
+        list: "shrink-0 gap-[14px]",
         row: {
-          row: "gap-[24px]",
+          // O texto ocupa o resto da linha: com a largura justa, o PNG corta nomes
+          // que cabem ("Djav…").
+          row: "gap-[24px] [&>:last-child]:grow",
           rank: "w-[56px] text-[40px]",
           thumb: "h-[88px] w-[88px]",
           title: "text-[38px]",
