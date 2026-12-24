@@ -63,14 +63,30 @@ export default defineNuxtConfig({
   // Sem o Spotify não há login: "none" evita buscar a sessão em toda página.
   auth: { loadStrategy: SPOTIFY_ENABLED ? "server-first" : "none" },
   // As páginas que dependem do Spotify levam ao Monte seu card.
-  routeRules: SPOTIFY_ENABLED
-    ? {}
-    : {
-        "/demo": { redirect: "/montar" },
-        "/demo/**": { redirect: "/montar" },
-        "/compartilhar": { redirect: "/montar" },
-      },
-  compatibilityDate: "2025-07-15",
+  // "/" e "/montar" são iguais para todos e saem prontas do build; com o
+  // Spotify ligado, "/" depende do login e volta a ser gerada a cada visita.
+  routeRules: {
+    "/montar": { prerender: true },
+    ...(SPOTIFY_ENABLED
+      ? {}
+      : {
+          "/": { prerender: true },
+          "/demo": { redirect: "/montar" },
+          "/demo/**": { redirect: "/montar" },
+          "/compartilhar": { redirect: "/montar" },
+        }),
+  },
+  // Cloudflare Workers. O Nitro junta o wrangler.json da raiz com o que ele
+  // gera (main e assets) em .output/server/wrangler.json.
+  nitro: {
+    preset: "cloudflare_module",
+    cloudflare: { deployConfig: true, nodeCompat: true },
+    // autoSubfolderIndex: false gera montar.html em vez de montar/index.html, que
+    // o Cloudflare serviria em /montar/, com um redirecionamento a mais.
+    prerender: { crawlLinks: false, autoSubfolderIndex: false },
+  },
+  // Mantenha igual ao compatibility_date do wrangler.json.
+  compatibilityDate: "2025-07-17",
   devtools: { enabled: true },
   devServer: {
     host: "127.0.0.1",

@@ -42,9 +42,11 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  // Sem seguir redirecionamentos: a resposta tem de vir do host validado.
+  // Sem seguir redirecionamentos: a resposta tem de vir do host validado. Com
+  // "manual", um 3xx chega como está e cai no 502 abaixo ("error" não existe no
+  // Cloudflare Workers).
   const response = await fetch(url, {
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(TIMEOUT_MS),
   }).catch(() => null);
 
