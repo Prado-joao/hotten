@@ -121,7 +121,7 @@ cp .env.example .env
 | `NUXT_OAUTH_SPOTIFY_CLIENT_ID` | Client ID do app no Spotify |
 | `NUXT_OAUTH_SPOTIFY_CLIENT_SECRET` | Client Secret do app no Spotify |
 | `NUXT_OAUTH_SPOTIFY_REDIRECT_URL` | Redirect URI cadastrada no Spotify: `http://127.0.0.1:3004/auth/spotify` |
-| `NUXT_SESSION_PASSWORD` | Senha de no mínimo 32 caracteres usada para criptografar o cookie de sessão. Em dev, o nuxt-auth-utils gera uma automaticamente se estiver vazia. Em produção é obrigatória. |
+| `NUXT_APP_SECRET` | Segredo de no mínimo 32 caracteres usado para criptografar o cookie de sessão (gere com `openssl rand -base64 32`). Em dev, o Nuxt gera um automaticamente se estiver vazio. Em produção é obrigatório: sem ele, `GET /api/top` responde `500`. O `NUXT_SESSION_PASSWORD`, usado por versões antigas do nuxt-auth-utils, é ignorado. |
 
 Nunca faça commit do `.env`. Ele já está no `.gitignore`.
 
