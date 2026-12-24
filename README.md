@@ -89,7 +89,7 @@ Desligado, o app não precisa de nenhuma variável de ambiente.
 1. Troque `SPOTIFY_ENABLED` para `true` em `shared/utils/features.ts`.
 2. Configure as quatro variáveis de ambiente (veja [Configurar as variáveis de ambiente](#2-configurar-as-variáveis-de-ambiente)) e, em produção, cadastre a Redirect URI do domínio no Spotify.
 3. Reinicie o `pnpm dev` ou gere um novo build: o `nuxt.config.ts` lê a chave na inicialização.
-4. Se quiser citar a retrospectiva na apresentação, ajuste os textos de `LandingPage.vue`, do `nuxt.config.ts` e do `site.webmanifest`. Eles falam só do Monte seu card e não dependem da chave.
+4. Se quiser citar a retrospectiva na apresentação, ajuste os textos de `LandingPage.vue`, do `home-seo.ts` e do `site.webmanifest`. Eles falam só do Monte seu card e não dependem da chave.
 
 ## Funcionalidades
 
@@ -103,6 +103,8 @@ Os itens marcados com 🔒 estão escondidos enquanto `SPOTIFY_ENABLED` estiver 
 - Página de apresentação voltada ao Monte seu card: wordmark animado "Hotten" somente no Hero (veja [Wordmark animado](#wordmark-animado)), prévia do `FavoritesCard` com álbuns fictícios, "Como funciona" em 3 passos, destaques e o botão "Montar meu card"
 - Identidade visual centralizada em `assets/css/hotten-theme.css`, com paleta escura violeta/magenta/laranja, fontes de interface, botões, abas, cards e regras de contraste
 - Rodapé em todas as páginas (layout padrão): "Feito por João Prado", com link para o GitHub, e a linha "Dados de música fornecidos por Deezer." (com o Spotify ligado, "Spotify e Deezer")
+- Título e descrição próprios em cada página (veja [Páginas](#páginas))
+- Página de erro com o visual do app, para endereços que não existem (404) e outros erros, com o botão "Voltar ao início"
 - **Modo claro**: o botão de lua/sol da navbar alterna entre o tema escuro (padrão) e o claro. A escolha fica salva no navegador (`localStorage`) e um script no `<head>` a aplica antes da primeira pintura, sem piscar. Os cards exportados como imagem continuam escuros
 - Ícones de interface em traço fino da coleção Lucide por `@nuxt/icon`; ícone, lockups e favicons da marca ficam em `public/brand/`
 - **Monte seu card** (`/montar`, sem login): escolha um tipo (álbuns, músicas ou artistas), busque no Deezer, monte uma lista de até 10 itens sem repetição, reordene (o 1º é o favorito), edite o título e baixe ou compartilhe o card. A montagem fica só na tela: recarregar a página começa do zero. Busca por [Deezer](https://www.deezer.com)
@@ -220,6 +222,7 @@ O repositório é público: `.env`, `.dev.vars` e `.wrangler` ficam no `.gitigno
 hotten/
 ├── app/
 │   ├── app.vue                 # Raiz: layout + página atual
+│   ├── error.vue               # Página de erro: 404 e demais erros, com botão para voltar ao início
 │   ├── layouts/
 │   │   └── default.vue         # Navbar, conteúdo da página, rodapé e modal de confirmação
 │   ├── pages/
@@ -283,6 +286,7 @@ hotten/
 │       ├── card-types.ts       # CARD_TYPES: tipos do Monte seu card (rótulo, título padrão)
 │       ├── glow-ribbons.ts     # createGlowRibbons: efeito de faixas de luz em canvas 2D
 │       ├── format-fans.ts      # formatFans: número de fãs por extenso ("1,2 mi de fãs")
+│       ├── home-seo.ts         # HOME_TITLE e HOME_DESCRIPTION: título e descrição da página inicial e padrão do app
 │       ├── periods.ts          # PERIODS e getPeriod: períodos com rótulo da aba e texto por extenso
 │       ├── share-formats.ts    # SHARE_FORMATS e getShareFormat: formatos do card (stories e quadrado)
 │       ├── slugify.ts          # slugify: texto em slug para nomes de arquivo
@@ -359,6 +363,22 @@ Com o [Spotify desligado](#spotify-desligado), `/` mostra sempre a apresentaçã
 | `/montar` | Não | Monte seu card: tipo, título, busca no Deezer, lista de até 10 itens e o card com download e compartilhamento |
 | `/demo` | Não | Retrospectiva com dados de exemplo e a faixa "Modo demonstração" |
 | `/demo/compartilhar` | Não | A mesma tela de `/compartilhar`, com o card dos dados de exemplo |
+
+### Títulos
+
+Cada página define o próprio título (aba do navegador) e a descrição com `useSeoMeta`. Página nova: siga o formato "Nome da página | Hotten".
+
+| Caminho | Título |
+| --- | --- |
+| `/` | Hotten \| Monte o card da sua trilha sonora |
+| `/montar` | Monte seu card \| Hotten |
+| `/compartilhar` | Compartilhar \| Hotten |
+| `/demo` | Demonstração \| Hotten |
+| `/demo/compartilhar` | Compartilhar demonstração \| Hotten |
+| Endereço que não existe (404) | Página não encontrada \| Hotten |
+| Outros erros | Algo deu errado \| Hotten |
+
+O título da página inicial, em [app/utils/home-seo.ts](app/utils/home-seo.ts), também é o padrão do app no `nuxt.config.ts`.
 
 ### Monte seu card
 

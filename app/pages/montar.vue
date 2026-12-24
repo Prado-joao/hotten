@@ -1,5 +1,9 @@
 <script setup lang="ts">
-useHead({ title: "Monte seu card · Hotten" });
+useSeoMeta({
+  title: "Monte seu card | Hotten",
+  description:
+    "Monte seu top 10 de artistas, músicas ou álbuns e baixe a imagem para compartilhar.",
+});
 
 const builder = useCardBuilder();
 const {
