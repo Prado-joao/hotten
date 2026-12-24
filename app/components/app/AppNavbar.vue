@@ -46,7 +46,7 @@ async function logout() {
           width="32"
           height="32"
           class="h-6 w-6 sm:h-8 sm:w-8"
-        />
+        >
         <!-- A cor da palavra vem do link (fill="currentColor") -->
         <HottenWordmark class="h-6 w-auto sm:h-8" />
       </NuxtLink>

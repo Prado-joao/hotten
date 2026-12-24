@@ -29,6 +29,7 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
 - [Design system Hotten](assets/css/hotten-theme.css): tokens de cor, tipografia, espaçamento, raios e componentes
 - [API do Deezer](https://developers.deezer.com/api): busca de artistas, músicas e álbuns no "Monte seu card" (API pública, sem chave)
 - [pnpm](https://pnpm.io): gerenciador de pacotes
+- [ESLint](https://eslint.org) via [@nuxt/eslint](https://eslint.nuxt.com): lint do código
 
 ## Identidade visual e ícones
 
@@ -93,8 +94,8 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
 
 ### Pré-requisitos
 
-- Node.js 20 ou superior
-- pnpm
+- Node.js 24 (24.15 ou superior; veja `engines` no [package.json](package.json))
+- pnpm 12 (versão exata em `packageManager` no [package.json](package.json))
 - Conta Spotify **Premium** (veja [Limitações do Spotify](#limitações-do-spotify))
 
 ### 1. Criar o app no Spotify for Developers
@@ -141,7 +142,12 @@ Acesse **http://127.0.0.1:3004** (use `127.0.0.1`, e não `localhost`, para que 
 | `pnpm build` | Build de produção |
 | `pnpm preview` | Roda o build de produção localmente |
 | `pnpm generate` | Gera a versão estática |
+| `pnpm lint` | Verifica o código com o ESLint (`pnpm lint --fix` corrige o que for automático) |
 | `pnpm typecheck` | Verifica os tipos do projeto com `vue-tsc` (`nuxt typecheck`) |
+
+### Integração contínua
+
+O workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) roda `pnpm lint`, `pnpm typecheck` e `pnpm build` em todo pull request e em todo push na `main`. Ele não usa segredos.
 
 ## Estrutura de pastas
 
@@ -243,9 +249,13 @@ hotten/
 │   ├── favicon.ico            # Favicon em múltiplos tamanhos
 │   ├── robots.txt
 │   └── site.webmanifest       # Nome, cores e ícones instaláveis
+├── .github/
+│   └── workflows/
+│       └── ci.yml              # CI: lint, typecheck e build
 ├── .claude/
 │   └── commands/
 │       └── commit.md           # Comando /commit do Claude Code
+├── eslint.config.mjs           # Configuração do ESLint (regras do @nuxt/eslint)
 ├── nuxt.config.ts              # Módulos, fonte da marca e configuração do servidor de dev
 ├── tailwind.config.ts          # Cores da paleta e classe font-brand (fonte da marca)
 └── .env.example                # Variáveis de ambiente necessárias

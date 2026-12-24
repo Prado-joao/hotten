@@ -69,7 +69,7 @@ const { size, exporter } = useCardStudio(format, {
             maxlength="80"
             :placeholder="defaultTitle"
             class="hotten-input rounded-xl px-4 py-3"
-          />
+          >
         </UiField>
 
         <!-- Busca: resultados num dropdown sobreposto -->

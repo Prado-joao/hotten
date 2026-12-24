@@ -11,7 +11,7 @@ const props = withDefaults(
     tone?: "default" | "danger";
     disabled?: boolean;
   }>(),
-  { size: "md", tone: "default" },
+  { icon: undefined, size: "md", tone: "default" },
 );
 
 const SIZES = { sm: "h-7 w-7", md: "h-8 w-8", lg: "h-9 w-9" } as const;

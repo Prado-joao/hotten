@@ -3,7 +3,7 @@ import { BRAND_FONT } from "./app/utils/brand-font";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "./app/utils/theme";
 
 export default defineNuxtConfig({
-  modules: ["@nuxtjs/tailwindcss", "nuxt-auth-utils", "@nuxt/fonts", "@nuxt/icon"],
+  modules: ["@nuxtjs/tailwindcss", "nuxt-auth-utils", "@nuxt/fonts", "@nuxt/icon", "@nuxt/eslint"],
   // Componentes em pastas por assunto (app/, ui/, card/...). A pasta só
   // organiza: o nome do componente é o nome do arquivo (ui/UiButton.vue →
   // <UiButton>), sem prefixo derivado da pasta.

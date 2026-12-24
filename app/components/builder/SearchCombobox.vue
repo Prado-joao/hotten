@@ -302,7 +302,7 @@ onBeforeUnmount(() => {
       class="hotten-input w-full scroll-mt-20 px-4 py-3"
       @focus="onFocus"
       @keydown="onKeydown"
-    />
+    >
 
     <!-- Dropdown sobreposto: não empurra o resto da página -->
     <div

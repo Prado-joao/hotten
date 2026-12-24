@@ -1,4 +1,5 @@
 import type { H3Event } from "h3";
+import type { RankableTrack } from "../utils/albums";
 
 const RANGES: TopRange[] = ["short_term", "medium_term", "long_term"];
 
@@ -9,31 +10,45 @@ const TRACKS_FOR_ALBUMS = 50;
 /** Validade do cache por usuário, em segundos (6 horas). */
 const CACHE_MAX_AGE = 6 * 60 * 60;
 
+/** Artista em /me/top/artists do Spotify (só os campos usados). */
+interface SpotifyArtist {
+  name: string;
+  images?: { url: string }[];
+  external_urls?: { spotify?: string };
+}
+
+/** Música em /me/top/tracks do Spotify (só os campos usados). */
+interface SpotifyTrack extends RankableTrack {
+  name: string;
+  artists: { name: string }[];
+  external_urls?: { spotify?: string };
+}
+
 async function fetchTopPeriod(token: string, range: TopRange): Promise<TopPeriod> {
   const headers = { Authorization: `Bearer ${token}` };
   const base = "https://api.spotify.com/v1/me/top";
 
   // Uma única busca de 50 músicas serve para o top 10 e para o cálculo dos álbuns.
   const [artists, tracks] = await Promise.all([
-    $fetch<any>(`${base}/artists`, {
+    $fetch<{ items: SpotifyArtist[] }>(`${base}/artists`, {
       headers,
       query: { time_range: range, limit: TOP_LIMIT },
     }),
-    $fetch<any>(`${base}/tracks`, {
+    $fetch<{ items: SpotifyTrack[] }>(`${base}/tracks`, {
       headers,
       query: { time_range: range, limit: TRACKS_FOR_ALBUMS },
     }),
   ]);
 
   return {
-    artists: artists.items.map((a: any) => ({
+    artists: artists.items.map((a) => ({
       name: a.name,
       image: a.images?.[0]?.url,
       url: a.external_urls?.spotify,
     })),
-    tracks: tracks.items.slice(0, TOP_LIMIT).map((t: any) => ({
+    tracks: tracks.items.slice(0, TOP_LIMIT).map((t) => ({
       name: t.name,
-      artists: t.artists.map((a: any) => a.name).join(", "),
+      artists: t.artists.map((a) => a.name).join(", "),
       image: t.album?.images?.[0]?.url,
       url: t.external_urls?.spotify,
     })),
