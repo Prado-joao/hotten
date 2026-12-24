@@ -2,35 +2,43 @@
 /** Tamanho máximo da prévia do card (quadrado) no destaque da página. */
 const PREVIEW_MAX_SIZE = 302;
 
+/** Álbuns fictícios do modo demonstração, no formato dos itens do card. */
+const previewItems: SearchResult[] = DEMO_TOP.short_term.albums.map((album) => ({
+  id: album.name,
+  name: album.name,
+  subtitle: album.artists,
+  image: album.image,
+}));
+
 const steps = [
   {
-    title: "Entre com o Spotify",
-    text: "Login pelo próprio Spotify. O Hotten só lê a lista do que você mais ouviu.",
+    title: "Escolha o tipo",
+    text: "Álbuns, músicas ou artistas: cada card é de um tipo, com o título que você quiser.",
   },
   {
-    title: "Veja sua retrospectiva",
-    text: "Seus artistas, músicas e álbuns favoritos, em três períodos diferentes.",
+    title: "Monte seu top 10",
+    text: "Busque seus favoritos e coloque na ordem. O nº 1 ganha destaque no card.",
   },
   {
     title: "Compartilhe o card",
-    text: "Gere uma imagem pronta para os stories ou para o feed e poste onde quiser.",
+    text: "Baixe a imagem pronta e poste nos stories, no feed ou onde quiser.",
   },
 ];
 
 const features = [
   {
-    title: "Top artistas, músicas e álbuns",
-    text: "Os 10 mais ouvidos de cada lista. O top de álbuns é calculado a partir das suas 50 músicas favoritas.",
+    title: "Artistas, músicas e álbuns",
+    text: "Monte um card de cada, com até 10 favoritos na ordem que você escolher.",
     icon: "lucide:music-2",
   },
   {
-    title: "Três períodos",
-    text: "Últimas 4 semanas, últimos 6 meses e último ano, com troca instantânea entre eles.",
-    icon: "lucide:calendar-days",
+    title: "Sem cadastro",
+    text: "Abra e comece a montar: não precisa criar conta nem fazer login.",
+    icon: "lucide:user-x",
   },
   {
-    title: "Card compartilhável",
-    text: "Uma imagem no estilo retrospectiva, em 1080×1920 para stories ou 1080×1080 para o feed.",
+    title: "Pronto para postar",
+    text: "Uma imagem em 1080×1920 para os stories ou em 1080×1080 para o feed.",
     icon: "lucide:share-2",
   },
 ];
@@ -54,30 +62,23 @@ const features = [
           <p
             class="hotten-pill mb-4 inline-block rounded-full border px-3 py-1 text-xs font-semibold"
           >
-            Sua retrospectiva musical, quando quiser
+            Seu top 10, do seu jeito
           </p>
           <h1
             class="text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
           >
-            Descubra a
-            <span class="hotten-gradient-word">trilha sonora</span> do seu mês
+            Monte o card da sua
+            <span class="hotten-gradient-word">trilha sonora</span>
           </h1>
           <p class="mt-5 text-base text-muted">
-            Conecte seu Spotify e veja seus artistas, músicas e álbuns mais
-            ouvidos nas últimas 4 semanas, nos últimos 6 meses ou no último ano.
-            Depois, transforme tudo em um card para compartilhar.
+            Escolha seus artistas, músicas ou álbuns favoritos, coloque na ordem
+            e gere uma imagem pronta para compartilhar.
           </p>
 
           <LandingCta class="mt-8 md:justify-start" />
-
-          <p class="mt-4 text-xs text-subtle">
-            O app ainda está em modo de desenvolvimento no Spotify: por
-            enquanto, só usuários de teste cadastrados conseguem entrar. A
-            demonstração mostra tudo com dados de exemplo.
-          </p>
         </div>
 
-        <!-- Prévia do card com os dados do demo; encolhe em telas estreitas -->
+        <!-- Prévia do card com álbuns fictícios; encolhe em telas estreitas -->
         <CardPreview
           :width="1080"
           :height="1080"
@@ -86,12 +87,10 @@ const features = [
           class="rotate-2"
           aria-hidden="true"
         >
-          <ShareCard
-            :user-name="DEMO_USER.name"
-            :user-avatar="DEMO_USER.avatar"
-            :top="DEMO_TOP.short_term"
-            period-title="Últimas 4 semanas"
-            period="short_term"
+          <FavoritesCard
+            :title="cardTypeInfo('album').defaultTitle"
+            type="album"
+            :items="previewItems"
             format="square"
           />
         </CardPreview>
@@ -136,7 +135,7 @@ const features = [
       </div>
     </LandingSection>
 
-    <LandingSection title="Pronto para ver a sua?">
+    <LandingSection title="Pronto para montar o seu?">
       <LandingCta class="mt-8 justify-center" />
     </LandingSection>
   </UiContainer>

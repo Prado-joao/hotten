@@ -1,6 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { BRAND_FONT } from "./app/utils/brand-font";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "./app/utils/theme";
+import { SPOTIFY_ENABLED } from "./shared/utils/features";
 
 export default defineNuxtConfig({
   modules: ["@nuxtjs/tailwindcss", "nuxt-auth-utils", "@nuxt/fonts", "@nuxt/icon", "@nuxt/eslint"],
@@ -11,11 +12,12 @@ export default defineNuxtConfig({
   css: ["~~/assets/css/hotten-theme.css"],
   app: {
     head: {
-      title: "Hotten — sua retrospectiva musical",
+      title: "Hotten — monte o card da sua trilha sonora",
       meta: [
         {
           name: "description",
-          content: "Os 10 sons mais quentes do seu mês.",
+          content:
+            "Escolha seus artistas, músicas ou álbuns favoritos, coloque na ordem e gere uma imagem pronta para compartilhar.",
         },
         { name: "theme-color", content: THEME_COLORS.dark },
       ],
@@ -58,6 +60,16 @@ export default defineNuxtConfig({
       collections: ["lucide"],
     },
   },
+  // Sem o Spotify não há login: "none" evita buscar a sessão em toda página.
+  auth: { loadStrategy: SPOTIFY_ENABLED ? "server-first" : "none" },
+  // As páginas que dependem do Spotify levam ao Monte seu card.
+  routeRules: SPOTIFY_ENABLED
+    ? {}
+    : {
+        "/demo": { redirect: "/montar" },
+        "/demo/**": { redirect: "/montar" },
+        "/compartilhar": { redirect: "/montar" },
+      },
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   devServer: {

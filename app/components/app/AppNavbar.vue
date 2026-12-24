@@ -63,74 +63,77 @@ async function logout() {
 
         <ThemeToggle />
 
-        <!-- Nas rotas de demo a sessão real nunca aparece: só o "Visitante" -->
-        <div v-if="!demo && loggedIn && user" ref="menuRoot" class="relative">
-          <button
-            type="button"
-            class="flex items-center gap-2 rounded-full p-1 hover:bg-raised"
-            :aria-expanded="menuOpen"
-            aria-haspopup="menu"
-            aria-label="Abrir menu do usuário"
-            @click="menuOpen = !menuOpen"
-          >
+        <!-- Menu do usuário e login: só com o Spotify ligado -->
+        <template v-if="SPOTIFY_ENABLED">
+          <!-- Nas rotas de demo a sessão real nunca aparece: só o "Visitante" -->
+          <div v-if="!demo && loggedIn && user" ref="menuRoot" class="relative">
+            <button
+              type="button"
+              class="flex items-center gap-2 rounded-full p-1 hover:bg-raised"
+              :aria-expanded="menuOpen"
+              aria-haspopup="menu"
+              aria-label="Abrir menu do usuário"
+              @click="menuOpen = !menuOpen"
+            >
+              <UiThumb
+                :src="user.avatar"
+                width="36"
+                height="36"
+                class="h-9 w-9 rounded-full"
+                fallback-class="flex items-center justify-center font-bold hotten-text-violet"
+              >
+                {{ user.name.charAt(0).toUpperCase() }}
+              </UiThumb>
+              <Icon
+                name="lucide:chevron-down"
+                class="mr-1 h-4 w-4 text-muted transition-transform"
+                :class="{ 'rotate-180': menuOpen }"
+                aria-hidden="true"
+              />
+            </button>
+
+            <div
+              v-if="menuOpen"
+              role="menu"
+              class="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-2xl"
+            >
+              <p class="truncate px-4 py-2 text-sm font-semibold" :title="user.name">
+                {{ user.name }}
+              </p>
+              <div class="my-1 border-t border-line" />
+              <NuxtLink
+                to="/compartilhar"
+                role="menuitem"
+                class="block px-4 py-2 text-sm text-fg hover:bg-raised hover:text-fg"
+              >
+                Compartilhar card
+              </NuxtLink>
+              <button
+                type="button"
+                role="menuitem"
+                class="block w-full px-4 py-2 text-left text-sm text-fg hover:bg-raised hover:text-fg"
+                @click="logout"
+              >
+                Sair
+              </button>
+            </div>
+          </div>
+
+          <div v-else class="flex items-center gap-3">
             <UiThumb
-              :src="user.avatar"
+              v-if="demo && DEMO_USER.avatar"
+              :src="DEMO_USER.avatar"
+              :alt="DEMO_USER.name"
+              :title="DEMO_USER.name"
               width="36"
               height="36"
               class="h-9 w-9 rounded-full"
-              fallback-class="flex items-center justify-center font-bold hotten-text-violet"
-            >
-              {{ user.name.charAt(0).toUpperCase() }}
-            </UiThumb>
-            <Icon
-              name="lucide:chevron-down"
-              class="mr-1 h-4 w-4 text-muted transition-transform"
-              :class="{ 'rotate-180': menuOpen }"
-              aria-hidden="true"
             />
-          </button>
-
-          <div
-            v-if="menuOpen"
-            role="menu"
-            class="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-2xl"
-          >
-            <p class="truncate px-4 py-2 text-sm font-semibold" :title="user.name">
-              {{ user.name }}
-            </p>
-            <div class="my-1 border-t border-line" />
-            <NuxtLink
-              to="/compartilhar"
-              role="menuitem"
-              class="block px-4 py-2 text-sm text-fg hover:bg-raised hover:text-fg"
-            >
-              Compartilhar card
-            </NuxtLink>
-            <button
-              type="button"
-              role="menuitem"
-              class="block w-full px-4 py-2 text-left text-sm text-fg hover:bg-raised hover:text-fg"
-              @click="logout"
-            >
-              Sair
-            </button>
+            <SpotifyLoginButton size="sm">
+              Entrar<span class="hidden sm:inline"> com Spotify</span>
+            </SpotifyLoginButton>
           </div>
-        </div>
-
-        <div v-else class="flex items-center gap-3">
-          <UiThumb
-            v-if="demo && DEMO_USER.avatar"
-            :src="DEMO_USER.avatar"
-            :alt="DEMO_USER.name"
-            :title="DEMO_USER.name"
-            width="36"
-            height="36"
-            class="h-9 w-9 rounded-full"
-          />
-          <SpotifyLoginButton size="sm">
-            Entrar<span class="hidden sm:inline"> com Spotify</span>
-          </SpotifyLoginButton>
-        </div>
+        </template>
       </div>
     </UiContainer>
 

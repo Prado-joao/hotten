@@ -1,7 +1,7 @@
 {
   "name": "Hotten",
   "short_name": "Hotten",
-  "description": "Os 10 sons mais quentes do seu mês.",
+  "description": "Escolha seus artistas, músicas ou álbuns favoritos, coloque na ordem e gere uma imagem pronta para compartilhar.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#07060B",

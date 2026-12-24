@@ -1,8 +1,10 @@
 # Hotten
 
-Retrospectiva musical feita a partir da sua conta do Spotify.
+Monte o card da sua trilha sonora: escolha seus artistas, músicas ou álbuns favoritos, coloque na ordem e gere uma imagem pronta para compartilhar.
 
-> Os 10 sons mais quentes do seu mês.
+> Seu top 10, do seu jeito.
+
+**Estado atual:** o app publica só o **Monte seu card**. A retrospectiva com dados do Spotify está pronta no código, mas escondida por uma chave. Veja [Spotify desligado](#spotify-desligado).
 
 ## Por que o Hotten existe
 
@@ -63,27 +65,54 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
 - [public/site.webmanifest](public/site.webmanifest) e o `head` do Nuxt apontam para esses tamanhos e definem o tema escuro da aplicação.
 - Os ícones da interface usam a coleção Lucide pelo componente `Icon` de `@nuxt/icon`; SVGs da marca são ativos de identidade, não ícones de interface.
 
+## Spotify desligado
+
+A constante `SPOTIFY_ENABLED`, em [shared/utils/features.ts](shared/utils/features.ts), liga e desliga tudo que depende do Spotify. Ela está em `false`. Nenhum código do Spotify foi apagado.
+
+**Contexto:** no modo de desenvolvimento do Spotify, só até 5 usuários cadastrados conseguem entrar (veja [Limitações do Spotify](#limitações-do-spotify)).
+
+| Parte | Com a chave desligada | Com a chave ligada |
+| --- | --- | --- |
+| `/` | Sempre a página de apresentação | Apresentação ou, com login, a retrospectiva |
+| `/demo`, `/demo/**` e `/compartilhar` | Redirecionam para `/montar` (`routeRules`) | Funcionam normalmente |
+| `GET /auth/spotify` e `GET /api/top` | Respondem `404` ([server/middleware/spotify-disabled.ts](server/middleware/spotify-disabled.ts)) | Funcionam normalmente |
+| Sessão (`auth.loadStrategy`) | `"none"`: nenhuma página chama `/api/_auth/session` | `"server-first"` |
+| Navbar | Logo, "Monte seu card" e botão de tema | Também o login ou o menu do usuário |
+| Botões da apresentação | "Montar meu card" | "Entrar com Spotify" e "Ver demonstração" |
+| Rodapé | "Dados de música fornecidos por Deezer." | "Dados de música fornecidos por Spotify e Deezer." |
+
+Desligado, o app não precisa de nenhuma variável de ambiente.
+
+**Para religar:**
+
+1. Troque `SPOTIFY_ENABLED` para `true` em `shared/utils/features.ts`.
+2. Configure as quatro variáveis de ambiente (veja [Configurar as variáveis de ambiente](#2-configurar-as-variáveis-de-ambiente)) e, em produção, cadastre a Redirect URI do domínio no Spotify.
+3. Reinicie o `pnpm dev` ou gere um novo build: o `nuxt.config.ts` lê a chave na inicialização.
+4. Se quiser citar a retrospectiva na apresentação, ajuste os textos de `LandingPage.vue`, do `nuxt.config.ts` e do `site.webmanifest`. Eles falam só do Monte seu card e não dependem da chave.
+
 ## Funcionalidades
 
 ### Atuais
 
-- Login com Spotify (OAuth) com os escopos `user-read-email` e `user-top-read`
-- Sessão do usuário com nome e foto de perfil
-- Navbar fixa em todas as páginas: lockup horizontal estático da marca à esquerda (24 px no celular, 32 px em telas maiores) e, à direita, o link "Monte seu card", o botão de tema (lua/sol) e "Entrar com Spotify" ou a foto do usuário com menu
-- Página de apresentação para quem não está logado: wordmark animado "Hotten" somente no Hero (veja [Wordmark animado](#wordmark-animado)), prévia do card, "Como funciona" em 3 passos, funcionalidades e botões de acesso
+Os itens marcados com 🔒 estão escondidos enquanto `SPOTIFY_ENABLED` estiver desligada (veja [Spotify desligado](#spotify-desligado)).
+
+- 🔒 Login com Spotify (OAuth) com os escopos `user-read-email` e `user-top-read`
+- 🔒 Sessão do usuário com nome e foto de perfil
+- Navbar fixa em todas as páginas: lockup horizontal estático da marca à esquerda (24 px no celular, 32 px em telas maiores) e, à direita, o link "Monte seu card" e o botão de tema (lua/sol). 🔒 Também "Entrar com Spotify" ou a foto do usuário com menu
+- Página de apresentação voltada ao Monte seu card: wordmark animado "Hotten" somente no Hero (veja [Wordmark animado](#wordmark-animado)), prévia do `FavoritesCard` com álbuns fictícios, "Como funciona" em 3 passos, destaques e o botão "Montar meu card"
 - Identidade visual centralizada em `assets/css/hotten-theme.css`, com paleta escura violeta/magenta/laranja, fontes de interface, botões, abas, cards e regras de contraste
-- Rodapé em todas as páginas (layout padrão): "Feito por João Prado", com link para o GitHub, e a linha "Dados de música fornecidos por Spotify e Deezer."
+- Rodapé em todas as páginas (layout padrão): "Feito por João Prado", com link para o GitHub, e a linha "Dados de música fornecidos por Deezer." (com o Spotify ligado, "Spotify e Deezer")
 - **Modo claro**: o botão de lua/sol da navbar alterna entre o tema escuro (padrão) e o claro. A escolha fica salva no navegador (`localStorage`) e um script no `<head>` a aplica antes da primeira pintura, sem piscar. Os cards exportados como imagem continuam escuros
 - Ícones de interface em traço fino da coleção Lucide por `@nuxt/icon`; ícone, lockups e favicons da marca ficam em `public/brand/`
 - **Monte seu card** (`/montar`, sem login): escolha um tipo (álbuns, músicas ou artistas), busque no Deezer, monte uma lista de até 10 itens sem repetição, reordene (o 1º é o favorito), edite o título e baixe ou compartilhe o card. A montagem fica só na tela: recarregar a página começa do zero. Busca por [Deezer](https://www.deezer.com)
-- **Modo demonstração** (`/demo` e `/demo/compartilhar`): a retrospectiva e o card com dados fictícios fixos e imagens geradas, sem login e sem chamar o Spotify. Nessas rotas a navbar ignora a sessão real e mostra o avatar genérico do "Visitante" com o botão "Entrar com Spotify"
-- Endpoint que retorna, numa única requisição, os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos nos três períodos: últimas 4 semanas, 6 meses e 1 ano (`time_range` do Spotify)
-- Cache no servidor por usuário, válido por 6 horas
-- Tela da retrospectiva com as listas numeradas de top artistas, top músicas e top álbuns (três colunas no desktop, empilhadas no celular), com capa/foto e link para o Spotify
-- Top 10 álbuns, calculado a partir das 50 músicas mais ouvidas do período, com pontuação ponderada pela posição de cada música
-- Seletor de período em abas ("4 semanas", "6 meses" e "1 ano"): a troca é instantânea, sem nova requisição
-- Indicação de quando os dados foram buscados ("Atualizado há X minutos") e botão "Atualizar", que busca dados novos ignorando o cache sem apagar a tela
-- **Card compartilhável** (página `/compartilhar`): card no estilo "Wrapped" com nome e foto do usuário, top 5 artistas, top 5 músicas e o álbum nº 1, nos formatos stories (1080×1920) e quadrado (1080×1080). Prévia reduzida na tela, botão "Baixar imagem" (PNG no tamanho real) e, no celular, botão "Compartilhar" nativo (Web Share API)
+- 🔒 **Modo demonstração** (`/demo` e `/demo/compartilhar`): a retrospectiva e o card com dados fictícios fixos e imagens geradas, sem login e sem chamar o Spotify. Nessas rotas a navbar ignora a sessão real e mostra o avatar genérico do "Visitante" com o botão "Entrar com Spotify"
+- 🔒 Endpoint que retorna, numa única requisição, os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos nos três períodos: últimas 4 semanas, 6 meses e 1 ano (`time_range` do Spotify)
+- 🔒 Cache no servidor por usuário, válido por 6 horas
+- 🔒 Tela da retrospectiva com as listas numeradas de top artistas, top músicas e top álbuns (três colunas no desktop, empilhadas no celular), com capa/foto e link para o Spotify
+- 🔒 Top 10 álbuns, calculado a partir das 50 músicas mais ouvidas do período, com pontuação ponderada pela posição de cada música
+- 🔒 Seletor de período em abas ("4 semanas", "6 meses" e "1 ano"): a troca é instantânea, sem nova requisição
+- 🔒 Indicação de quando os dados foram buscados ("Atualizado há X minutos") e botão "Atualizar", que busca dados novos ignorando o cache sem apagar a tela
+- 🔒 **Card compartilhável** (página `/compartilhar`): card no estilo "Wrapped" com nome e foto do usuário, top 5 artistas, top 5 músicas e o álbum nº 1, nos formatos stories (1080×1920) e quadrado (1080×1080). Prévia reduzida na tela, botão "Baixar imagem" (PNG no tamanho real) e, no celular, botão "Compartilhar" nativo (Web Share API)
 
 ### Planejadas
 
@@ -96,7 +125,9 @@ Eu sou um desses usuários. Sentia falta de ver e compartilhar o que mais ouvi n
 
 - Node.js 24 (24.15 ou superior; veja `engines` no [package.json](package.json))
 - pnpm 12 (versão exata em `packageManager` no [package.json](package.json))
-- Conta Spotify **Premium** (veja [Limitações do Spotify](#limitações-do-spotify))
+- Só com o Spotify ligado: conta Spotify **Premium** (veja [Limitações do Spotify](#limitações-do-spotify))
+
+Com o [Spotify desligado](#spotify-desligado), que é o padrão, pule os passos 1 e 2.
 
 ### 1. Criar o app no Spotify for Developers
 
@@ -116,6 +147,8 @@ Copie o arquivo de exemplo e preencha os valores:
 ```bash
 cp .env.example .env
 ```
+
+Todas são usadas só com o Spotify ligado:
 
 | Variável | Descrição |
 | --- | --- |
@@ -158,7 +191,7 @@ hotten/
 │   ├── layouts/
 │   │   └── default.vue         # Navbar, conteúdo da página, rodapé e modal de confirmação
 │   ├── pages/
-│   │   ├── index.vue           # /: apresentação (deslogado) ou retrospectiva (logado)
+│   │   ├── index.vue           # /: apresentação ou, com o Spotify ligado e login, retrospectiva
 │   │   ├── compartilhar.vue    # /compartilhar: card com os dados reais (exige login)
 │   │   ├── montar.vue          # /montar: Monte seu card (busca, lista e card)
 │   │   └── demo/
@@ -180,10 +213,10 @@ hotten/
 │   │   │   ├── UiPageHeader.vue # Título da página, descrição e ações
 │   │   │   ├── UiTabs.vue      # Abas de opção (período, formato, tipo)
 │   │   │   └── UiThumb.vue     # Imagem com reserva quando falta ou não carrega
-│   │   ├── landing/            # Página de apresentação (deslogado)
-│   │   │   ├── LandingPage.vue # Hero, destaque, "Como funciona", funcionalidades e chamada final
+│   │   ├── landing/            # Página de apresentação
+│   │   │   ├── LandingPage.vue # Hero, destaque, "Como funciona", destaques e chamada final
 │   │   │   ├── LandingSection.vue # Seção com divisor e título centralizado
-│   │   │   ├── LandingCta.vue  # Par "Entrar com Spotify" + "Ver demonstração"
+│   │   │   ├── LandingCta.vue  # "Montar meu card" ou, com o Spotify ligado, "Entrar com Spotify" + "Ver demonstração"
 │   │   │   └── GlowingWordmark.vue # Wordmark animado do Hero (canvas)
 │   │   ├── recap/              # Retrospectiva
 │   │   │   ├── Recap.vue       # Tela da retrospectiva: cabeçalho, abas de período e rankings
@@ -223,6 +256,8 @@ hotten/
 │       ├── slugify.ts          # slugify: texto em slug para nomes de arquivo
 │       └── theme.ts            # Theme, THEME_COLORS e o script do <head> que aplica o tema salvo
 ├── server/
+│   ├── middleware/
+│   │   └── spotify-disabled.ts # 404 nas rotas do Spotify com SPOTIFY_ENABLED desligada
 │   ├── api/
 │   │   ├── image.get.ts        # GET /api/image: proxy das imagens do Spotify e do Deezer
 │   │   ├── search.get.ts       # GET /api/search: busca no Deezer
@@ -240,6 +275,7 @@ hotten/
 │   │   ├── search.ts           # Tipos da busca (SearchType, SearchResult, SearchResponse)
 │   │   └── top.ts              # Tipos da resposta de /api/top (TopResponse e afins) e RecapUser
 │   └── utils/
+│       ├── features.ts         # SPOTIFY_ENABLED: liga e desliga tudo que depende do Spotify
 │       └── demo-data.ts        # DEMO_USER e DEMO_TOP: dados fictícios do modo demonstração
 ├── assets/
 │   └── css/
@@ -280,6 +316,8 @@ hotten/
 - **`shared/types/`**: tipos compartilhados entre app e servidor. O `auth.d.ts` estende o módulo `#auth-utils` para tipar `user` (dados públicos, visíveis no cliente) e `secure` (tokens, disponíveis só no servidor). O `top.ts` define os tipos da resposta de `/api/top` e o `search.ts`, os da busca, usados pelas rotas e pelos componentes (auto-importados pelo Nuxt).
 
 ## Páginas
+
+Com o [Spotify desligado](#spotify-desligado), `/` mostra sempre a apresentação, e `/compartilhar`, `/demo` e `/demo/compartilhar` redirecionam para `/montar`.
 
 | Caminho | Login | O que faz |
 | --- | --- | --- |
@@ -354,6 +392,8 @@ Como funciona:
 
 ### `GET /auth/spotify`
 
+Responde `404` com o [Spotify desligado](#spotify-desligado).
+
 Inicia o login OAuth. Redireciona para a página de autorização do Spotify e, no retorno (callback na mesma URL), cria a sessão e redireciona para `/`.
 
 A sessão guarda:
@@ -364,6 +404,8 @@ A sessão guarda:
 Em caso de erro, o erro é registrado no console do servidor e o usuário é redirecionado para `/`.
 
 ### `GET /api/top`
+
+Responde `404` com o [Spotify desligado](#spotify-desligado).
 
 Retorna os 10 artistas, as 10 músicas e os 10 álbuns mais ouvidos do usuário logado nos três períodos de uma vez. Exige sessão e responde `401` sem login.
 

@@ -86,12 +86,14 @@ function readHottenPalette(element: Element): HottenPalette {
   const styles = getComputedStyle(element);
   const readColor = (token: string): Rgb => {
     const value = styles.getPropertyValue(token).trim();
-    const match = /^#([\da-f]{6})$/i.exec(value);
-    if (!match?.[1]) throw new Error(`Token de cor inválido: ${token}`);
+    // O build encurta as cores que dá (#FF00FF vira #f0f): aceita 3 ou 6 dígitos.
+    const digits = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(value)?.[1];
+    if (!digits) throw new Error(`Token de cor inválido: ${token}`);
+    const hex = digits.length === 3 ? digits.replace(/./g, "$&$&") : digits;
     return [
-      Number.parseInt(match[1].slice(0, 2), 16),
-      Number.parseInt(match[1].slice(2, 4), 16),
-      Number.parseInt(match[1].slice(4, 6), 16),
+      Number.parseInt(hex.slice(0, 2), 16),
+      Number.parseInt(hex.slice(2, 4), 16),
+      Number.parseInt(hex.slice(4, 6), 16),
     ];
   };
 
