@@ -4,5 +4,6 @@
   "compatibility_date": "2025-07-17",
   "observability": {
     "enabled": true
-  }
+  },
+  "previews": {}
 }

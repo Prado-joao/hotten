@@ -191,7 +191,7 @@ O workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) roda `pnpm lint`
 O app roda no Cloudflare Workers. O Worker se chama `hotten` e é configurado em dois arquivos:
 
 - [nuxt.config.ts](nuxt.config.ts): preset `cloudflare_module` do Nitro, com `deployConfig` e `nodeCompat`. `/` e `/montar` são geradas no build e servidas como arquivos estáticos; o Worker responde às demais rotas (`/api/search`, `/api/image` e os redirecionamentos).
-- [wrangler.json](wrangler.json): nome do Worker, `compatibility_date` e logs (`observability`). Não defina `main` nem `assets` nele: o Nitro gera os dois.
+- [wrangler.json](wrangler.json): nome do Worker, `compatibility_date`, logs (`observability`) e `previews`, vazio, mas exigido pelo `wrangler preview`, que o Cloudflare roda em cada PR. Não defina `main` nem `assets` nele: o Nitro gera os dois.
 - No build, o Nitro junta os dois em `.output/server/wrangler.json` e cria `.wrangler/deploy/config.json`, que aponta para ele. Por isso o `wrangler` funciona da raiz, sem parâmetros, mas só depois de um build.
 
 Ao mudar a data de compatibilidade, troque `compatibilityDate` no `nuxt.config.ts` e `compatibility_date` no `wrangler.json` juntos.
@@ -329,7 +329,7 @@ hotten/
 │       └── commit.md           # Comando /commit do Claude Code
 ├── eslint.config.mjs           # Configuração do ESLint (regras do @nuxt/eslint)
 ├── nuxt.config.ts              # Módulos, fonte da marca, rotas, preset do Cloudflare e servidor de dev
-├── wrangler.json               # Worker do Cloudflare: nome, data de compatibilidade e logs
+├── wrangler.json               # Worker do Cloudflare: nome, data de compatibilidade, logs e previews
 ├── tailwind.config.ts          # Cores da paleta e classe font-brand (fonte da marca)
 └── .env.example                # Variáveis de ambiente necessárias
 ```
