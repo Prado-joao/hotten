@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { BRAND_FONT } from "./app/utils/brand-font";
+import { HOME_DESCRIPTION, HOME_TITLE } from "./app/utils/home-seo";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "./app/utils/theme";
 import { SPOTIFY_ENABLED } from "./shared/utils/features";
 
@@ -12,13 +13,9 @@ export default defineNuxtConfig({
   css: ["~~/assets/css/hotten-theme.css"],
   app: {
     head: {
-      title: "Hotten — monte o card da sua trilha sonora",
+      title: HOME_TITLE,
       meta: [
-        {
-          name: "description",
-          content:
-            "Escolha seus artistas, músicas ou álbuns favoritos, coloque na ordem e gere uma imagem pronta para compartilhar.",
-        },
+        { name: "description", content: HOME_DESCRIPTION },
         { name: "theme-color", content: THEME_COLORS.dark },
       ],
       link: [

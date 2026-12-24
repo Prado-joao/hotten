@@ -1,4 +1,6 @@
 <script setup lang="ts">
+useSeoMeta({ title: HOME_TITLE, description: HOME_DESCRIPTION });
+
 // Logado vai direto para a retrospectiva; deslogado (ou com o Spotify
 // desligado) vê a apresentação.
 const { loggedIn } = useUserSession();
